@@ -13,14 +13,14 @@ export function createPointers(renderer, scene, { onSelect, onGrab, onRelease })
     const p = { object, line, end, source: null, raycaster: new THREE.Raycaster() };
     object.addEventListener('connected', e => { p.source = e.data; });
     object.addEventListener('disconnected', () => { onRelease(p); p.source = null; });
-    object.addEventListener('selectstart', () => { p.aim(); onGrab(p); });
+    object.addEventListener('selectstart', () => { p.aim(); p.carrying = !!onGrab(p); });
     object.addEventListener('select', () => {
       p.source?.gamepad?.hapticActuators?.[0]?.pulse?.(0.3, 30);
       p.aim();
-      onSelect(p);
+      if (!p.carrying) onSelect(p); // letting go of something is not a tap
     });
     // Comes after "select", also when the press was broken off.
-    object.addEventListener('selectend', () => { p.aim(); onRelease(p); });
+    object.addEventListener('selectend', () => { p.aim(); onRelease(p); p.carrying = false; });
     p.aim = () => {
       object.updateWorldMatrix(true, false);
       p.raycaster.ray.origin.setFromMatrixPosition(object.matrixWorld);

@@ -155,12 +155,12 @@ export async function startXR({ settings, assets, voice }) {
     };
 
     const { pointers, dispose } = createPointers(renderer, scene, {
-      onGrab: p => { if (mode === 'ansehen' && !panel.pick(p.raycaster)) meal.grab(p); },
+      onGrab: p => mode === 'ansehen' && !panel.pick(p.raycaster) && meal.grab(p),
       onRelease: p => meal.release(p, p.aim()),
       onSelect,
     });
     function onSelect(p) {
-      if (mode === 'warten' || meal.holds(p)) return;
+      if (mode === 'warten') return;
       const button = panel.pick(p.raycaster);
       if (button) { if (button.do) actions[button.do](); return; }
       if (mode === 'anpassen') flow.point(p.aim(), eye.toArray());

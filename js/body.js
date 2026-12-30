@@ -153,6 +153,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
   }
   if (meshes.has('after')) {
     ring = new THREE.Mesh(keep(new THREE.TorusGeometry(0.011, 0.005, 10, 24).rotateX(Math.PI / 2)), keep(organMaterial('#6f55c4')));
+    ring.geometry.setAttribute('facing', ring.geometry.attributes.normal.clone());
     ring.userData = { part: 'after' };
     group.add(ring);
     meshes.get('after').push(ring);

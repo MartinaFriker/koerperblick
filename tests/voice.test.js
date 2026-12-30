@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createVoice, readingTime, germanVoice } from '../js/audio.js';
+import { createVoice, readingTime, germanVoice, createDeviceVoice } from '../js/audio.js';
 
 const tick = (ms = 0) => new Promise(r => setTimeout(r, ms));
 // Small stand-in for an AudioContext: sources end only when the test says so.
@@ -166,4 +166,24 @@ test('only a German voice that works on the device itself is used', () => {
   assert.equal(germanVoice([V('Sam', 'en-US'), V('Netz', 'de-DE', false)]), null);
   assert.equal(germanVoice([V('Anna', 'de-DE'), V('Schweiz', 'de_CH')]).name, 'Schweiz');
   assert.equal(germanVoice([V('Sam', 'en-US'), V('Anna', 'de-DE')]).name, 'Anna');
+});
+
+test('the device voice: uses the German voice, reports the end, ignores stopped lines', () => {
+  globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  const synth = { voices: [], log: [], getVoices() { return this.voices; }, speak(u) { this.log.push(u); }, cancel() {}, pause() {}, resume() {} };
+  const d = createDeviceVoice(synth);
+  assert.equal(d.ready, false);
+  synth.voices = [{ name: 'Sam', lang: 'en-US', localService: true }, { name: 'Anna', lang: 'de-DE', localService: true }];
+  assert.equal(d.ready, true);
+  const ends = [];
+  d.speak('Magen', ok => ends.push(ok));
+  const first = synth.log.at(-1);
+  assert.deepEqual([first.text, first.voice.name, first.lang], ['Magen', 'Anna', 'de-DE']);
+  first.onend();
+  d.speak('Leber', ok => ends.push(ok));
+  const second = synth.log.at(-1);
+  d.stop();
+  second.onerror();
+  assert.deepEqual(ends, [true]);
+  assert.equal(createDeviceVoice(null), null);
 });

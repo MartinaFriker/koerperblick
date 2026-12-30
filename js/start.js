@@ -75,6 +75,7 @@ async function start() {
 }
 startButton.addEventListener('click', start);
 
+window.speechSynthesis?.getVoices(); // some browsers only start looking for voices now
 addPictos(document);
 refresh();
 load();

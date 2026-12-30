@@ -47,13 +47,15 @@ export function createMeal({ scene, ids, onTake, onEat }) {
       return hit ? { item: items.find(i => i.ball === hit.object), distance: hit.distance } : null;
     },
     holds: holder => !!held(holder),
+    // Returns whether something was taken.
     grab(holder) {
-      if (items.some(i => i.eaten) || held(holder)) return;
+      if (items.some(i => i.eaten) || held(holder)) return false;
       const item = this.pick(holder.raycaster)?.item;
-      if (!item) return;
+      if (!item) return false;
       item.holder = holder;
       item.goal = null;
       onTake();
+      return true;
     },
     release(holder, ray) {
       const item = held(holder);

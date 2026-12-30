@@ -106,7 +106,7 @@ export function startFlat({ settings, assets, voice, stage }) {
       const box = canvas.getBoundingClientRect();
       return [box.left + ((mouth.x + 1) / 2) * box.width, box.top + ((1 - mouth.y) / 2) * box.height];
     }
-    let flying = null;
+    let flying = null, dragging = null;
     async function fly(ghost, [x, y], size) {
       const from = { left: ghost.style.left, top: ghost.style.top, transform: 'scale(1)' };
       const to = { left: `${x}px`, top: `${y}px`, transform: `scale(${size})` };
@@ -125,8 +125,8 @@ export function startFlat({ settings, assets, voice, stage }) {
         const put = (x, y) => { ghost.style.left = `${x}px`; ghost.style.top = `${y}px`; };
         put(...start);
         stage.append(ghost);
-        const drag = new AbortController();
-        const during = (type, f) => window.addEventListener(type, ev => { if (ev.pointerId === e.pointerId) f(ev); }, { signal: AbortSignal.any([drag.signal, events.signal]) });
+        const drag = dragging = new AbortController();
+        const during = (type, f) => window.addEventListener(type, ev => { if (ev.pointerId === e.pointerId) f(ev); }, { signal: drag.signal });
         during('pointermove', ev => { far = Math.max(far, Math.hypot(ev.clientX - start[0], ev.clientY - start[1])); put(ev.clientX, ev.clientY); });
         during('pointercancel', () => { drag.abort(); fly(ghost, start, 1); });
         during('pointerup', async ev => {
@@ -156,6 +156,7 @@ export function startFlat({ settings, assets, voice, stage }) {
     function leave() {
       events.abort();
       controller.close();
+      dragging?.abort();
       flying?.remove();
       renderer.setAnimationLoop(null);
       view.dispose();
