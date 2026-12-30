@@ -76,7 +76,7 @@ function tube(from, to, radius, sides = 14) {
   }
   for (let i = 0; i < sides; i++) {
     const j = (i + 1) % sides;
-    tris.push([i, i + sides, j], [j, i + sides, j + sides]);
+    tris.push([i, j, i + sides], [j, j + sides, i + sides]);
   }
   return { points, tris };
 }

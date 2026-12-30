@@ -108,3 +108,13 @@ test('pause only works while something is spoken', async () => {
   c.togglePause();
   assert.equal(state().paused, false);
 });
+test('hold (app hidden, headset off) pauses once and never resumes by itself', () => {
+  const { c, voice, state } = setup();
+  c.hold();
+  c.process();
+  c.hold();
+  c.hold();
+  assert.deepEqual([voice.held, state().paused, state().running], [true, true, true]);
+  c.togglePause();
+  assert.equal(state().paused, false);
+});

@@ -75,6 +75,8 @@ export function createController({ view, voice, theme, level, onChange = () => {
       else if (paused) voice.pause(); else voice.resume();
       show();
     },
+    // The app is hidden or the headset is off: wait until someone continues.
+    hold() { if (!paused) controller.togglePause(); },
     zoomBy(factor) { zoom.by(factor); show(); },
     back() {
       if (zoom.state.scale > 1) { zoom.reset(); show(); } else controller.tap(null);

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Körperblick – Verdauung</title>
+<meta name="theme-color" content="#12304a">
+<link rel="stylesheet" href="css/style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<main id="home">
+  <h1>Körperblick</h1>
+  <p class="lead">Schau in den Körper: die Verdauung</p>
+  <form id="form" autocomplete="off">
+    <fieldset>
+      <legend>Wie genau?</legend>
+      <div class="choices">
+        <label><input type="radio" name="level" value="einfach"><span><b>Einfach</b>wenige Teile, kurze Sätze</span></label>
+        <label><input type="radio" name="level" value="mittel"><span><b>Mittel</b>alle wichtigen Organe</span></label>
+        <label><input type="radio" name="level" value="genau"><span><b>Genau</b>auch kleinere Teile</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Wo anschauen?</legend>
+      <div class="choices">
+        <label><input type="radio" name="view" value="person"><span><b>An einer Person</b>mit der VR-Brille</span></label>
+        <label><input type="radio" name="view" value="figur"><span><b>Figur im Raum</b>mit der VR-Brille</span></label>
+        <label><input type="radio" name="view" value="bildschirm"><span><b>Am Bildschirm</b>ohne Brille</span></label>
+      </div>
+    </fieldset>
+  </form>
+  <p id="message" role="status" hidden></p>
+  <button id="start" class="primary" disabled>Lädt …</button>
+  <details>
+    <summary>Link zu dieser Auswahl</summary>
+    <div class="linkrow"><input id="link" readonly aria-label="Link"><button type="button" id="copy">Kopieren</button></div>
+  </details>
+  <footer>
+    <p>3D-Modell der Organe: BodyParts3D, © The Database Center for Life Science licensed under
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC Attribution 4.0 International</a>.
+      Für diese App vereinfacht, zusammengefasst, verschoben und eingefärbt; Figur, Magenschleimhaut und After sind ergänzt.</p>
+    <p>Gezeigt wird ein Durchschnittskörper, nicht das wirkliche Innere der Person. Die App speichert und sendet keine Bilder.</p>
+  </footer>
+</main>
+<div id="stage" hidden>
+  <p id="caption" aria-live="polite"></p>
+  <div id="buttons">
+    <button data-do="info" class="primary">Info</button>
+    <button data-do="togglePause">Pause</button>
+    <button data-do="again">Nochmals</button>
+    <button data-do="plus" aria-label="Grösser">+</button>
+    <button data-do="minus" aria-label="Kleiner">−</button>
+    <button data-do="back">Zurück</button>
+  </div>
+  <button data-do="leave" id="leave" aria-label="Beenden">✕</button>
+</div>
+<script type="module" src="js/start.js"></script>
+</body>
+</html>

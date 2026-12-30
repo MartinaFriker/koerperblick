@@ -24,3 +24,7 @@ test('labels go to the side their part is on; one or none also work', () => {
   assert.equal(two.find(p => p.id === 'r').side, 1);
   assert.equal(layoutLabels([{ id: 'a', x: 0, y: 1.2 }], 0.06)[0].y, 1.2);
 });
+test('a single label also goes to the side of its part', () => {
+  assert.equal(layoutLabels([{ id: 'a', x: -0.1, y: 1 }], 0.06)[0].side, -1);
+  assert.equal(layoutLabels([{ id: 'a', x: 0.1, y: 1 }], 0.06)[0].side, 1);
+});

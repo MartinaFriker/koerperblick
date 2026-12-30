@@ -2,7 +2,7 @@
 // anchors: [{ id, x, y }] with x to the right as seen by the viewer.
 export function layoutLabels(anchors, height) {
   const byX = [...anchors].sort((a, b) => a.x - b.x || a.y - b.y);
-  const half = Math.floor(byX.length / 2);
+  const half = byX.length === 1 ? Number(byX[0].x < 0) : Math.floor(byX.length / 2);
   const columns = [[-1, byX.slice(0, half)], [1, byX.slice(half)]];
   return columns.flatMap(([side, list]) => {
     const column = list.sort((a, b) => a.y - b.y).map(a => ({ id: a.id, side, y: a.y }));
