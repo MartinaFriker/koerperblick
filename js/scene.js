@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 export function addLights(scene) {
-  scene.add(new THREE.HemisphereLight('#ffffff', '#6b7690', 2.2));
+  scene.add(new THREE.HemisphereLight('#ffffff', '#b4bccd', 2.1));
   const sun = new THREE.DirectionalLight('#fff6e6', 1.8);
   sun.position.set(1.5, 3, 2.5);
   scene.add(sun);

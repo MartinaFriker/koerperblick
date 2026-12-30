@@ -31,3 +31,24 @@ test('the trunk organs fit inside the figure', () => {
     }
   }
 });
+
+test('the tube between throat and gullet is closed and its surface points outwards', () => {
+  const b = readFileSync(new URL('../assets/verdauung.glb', import.meta.url));
+  const jl = b.readUInt32LE(12), g = JSON.parse(b.toString('utf8', 20, 20 + jl));
+  const prim = g.meshes[g.nodes.find(n => n.name === 'speiseroehre').mesh].primitives[0];
+  const start = k => 28 + jl + g.bufferViews[g.accessors[k].bufferView].byteOffset;
+  const p = positions('verdauung.glb', 'speiseroehre');
+  const index = Array.from({ length: g.accessors[prim.indices].count }, (_, i) => b.readUInt32LE(start(prim.indices) + i * 4));
+  let front = 0;
+  for (let i = 0; i < index.length; i += 3) {
+    const [q, r, s] = [0, 1, 2].map(k => p[index[i + k]]);
+    if (Math.max(q[1], r[1], s[1]) - Math.min(q[1], r[1], s[1]) < 0.018 || q[1] < 1.46) continue; // only the long tube sides
+    const u = r.map((v, k) => v - q[k]), w = s.map((v, k) => v - q[k]);
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const others = [q, r, s].filter(v => v[1] < 1.475); // compare with the lower ring's middle
+    const c = [others.reduce((a, v) => a + v[0], 0) / others.length - 0, others.reduce((a, v) => a + v[2], 0) / others.length - 0.0043];
+    assert.ok(n[0] * c[0] + n[2] * c[1] > 0);
+    front++;
+  }
+  assert.ok(front >= 20, `${front} tube triangles`);
+});

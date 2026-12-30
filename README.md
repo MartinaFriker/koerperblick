@@ -1,0 +1,43 @@
+# Körperblick
+
+A web app for the Meta Quest 3 (WebXR, runs in the Quest browser): the inside of the body appears on a real person standing in front of the viewer. First topic: digestion. It also runs on a computer, tablet or phone with a neutral figure. App texts are in High German with Swiss spelling.
+
+Design: `docs/superpowers/specs/2026-12-30-koerperblick-design.md`. Not published yet.
+
+## Using it
+
+- **Level:** *Einfach*, *Mittel*, *Genau* (number of parts and length of the texts; no Latin names anywhere).
+- **View:** *An einer Person* (headset, on a real person), *Figur im Raum* (headset), *Am Bildschirm*.
+- Tap a part or its label: its name is spoken. *Info* explains the selected part, or the whole process if nothing is selected. *Grösser* / *Kleiner* enlarges the part in its place.
+- The choice is kept in the link: `?level=mittel&view=person`. Nothing is stored or sent; the app never reads the camera image.
+
+### Fitting to a person
+
+The person stands still, facing the viewer, arms slightly away from the body. Aim with the controller (or hand) and press: 1. the floor between the feet, 2. the top of the head, 3. and 4. both shoulders. Fine-tune with the buttons or thumbsticks (right: move, left: width and belly height), then *Passt*. If the person moves: *Neu anpassen*. In the view, the thumbstick zooms the selected part.
+
+## Changing texts
+
+Edit `docs/texte-verdauung.md`, then run `npm run content` and `npm test`. New texts need new recordings.
+
+## Voice
+
+One file per line: `assets/voice/<folder>/<key>.m4a`. `npm run voice` creates a **placeholder** with the Mac's own voice; it is git-ignored and must not be published. Before publishing, put real recordings in a new folder, set `VOICE_FOLDER` in `js/start.js` and `sw.js`, and run `node tools/make-voice.mjs --check <folder>` to list what is missing. Without a recording the text is still shown.
+
+## 3D model
+
+Organs: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Simplified, merged, moved and coloured. The figure, the stomach lining, the bowel exit and the piece between throat and gullet are our own.
+
+To rebuild: put the needed `FJ*.obj` files (listed in `tools/build-model.mjs`) from [isa_BP3D_4.0_obj_99.zip](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) in `tools/source/`, then `npm install` and `npm run model`. Check with `tools/inspect-model.html`.
+
+## Development
+
+No build step for the app. Serve the folder, e.g. `python3 -m http.server 8648`; tests: `npm test`. `&emulate=1` emulates a Quest 3 ([IWER](https://github.com/meta-quest/immersive-web-emulation-runtime)); `window.xrDevice` moves the controllers, `window.koerperblick` shows the state. Bump `VERSION` in `sw.js` on every release.
+
+`js/fit.js` turns aimed points into a `Fit`; `js/body.js` only needs a `Fit`. Automatic following could be added later as another source of fits.
+
+### To check on a real headset
+
+- Does the body fit an adult and a child? Do the organs seem to be inside the body?
+- Is the picture smooth (72 frames per second), also on *Genau*?
+- Are labels and board readable? Does it work with bare hands?
+- Take the headset off during the process and put it on again; re-centre the view.
