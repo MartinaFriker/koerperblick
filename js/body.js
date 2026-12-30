@@ -196,7 +196,9 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
   let fit = null, warpedPath = path, selected = null, opened = null, meal = null, step = null, stepTime = 0, time = 0;
   let zoomState = { id: null, scale: 1, group: new Set(), pale: new Set() };
   let scale = 1, scaledGroup = new Set(), covering = new Set(), nextCheck = 0, layoutAngle = null, layoutKey = '';
-  const centres = new Map(), points = new Map(), pivot = new THREE.Vector3();
+  const centres = new Map(), points = new Map();
+  const pivot = new THREE.Vector3(), pivotGoal = new THREE.Vector3(); // what stays in place while zooming
+  const everything = new Set(parts.map(p => p.id));
   const v = new THREE.Vector3(), w = new THREE.Vector3(), matrix = new THREE.Matrix4(), color = new THREE.Color();
   const ray = new THREE.Raycaster();
   let shapeKey = '';
@@ -289,7 +291,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
       const width = LABEL_HEIGHT * l.aspect, on = id === selected;
       const grow = on ? 1.25 : 1;
       l.target.copy(right).multiplyScalar(l.side * labelCentre(LABEL_SIDE * Math.max(0.7, fit.widthScale) + extra, width * grow, labelLimit));
-      l.target.y = l.y;
+      l.target.y = step && zoomState.scale > 1 ? pivot.y : l.y;
       l.mesh.position.copy(l.target);
       l.mesh.scale.set(width * grow, LABEL_HEIGHT * grow, 1);
       l.mesh.lookAt(group.localToWorld(w.copy(eye)));
@@ -305,7 +307,9 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
   }
 
   // Where a part's centre is right now, including the zoom.
+  // On an enlarged journey the label points at the food instead.
   function anchorOf(id, out, s) {
+    if (step && zoomState.scale > 1) return out.copy(pivotGoal).sub(pivot).multiplyScalar(s).add(pivot);
     out.copy(points.get(id));
     if (scaledGroup.has(id)) out.sub(pivot).multiplyScalar(s).add(pivot);
     return out;
@@ -318,7 +322,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     food.visible = !!step;
     sparks.visible = !!step && ['duenndarm', 'dickdarm'].includes(step.id);
     if (!step) return;
-    const grow = told ? 1 : scale;
+    const grow = scaledGroup.size ? scale : 1;
     const place = (size, i, mesh) => {
       if (grow !== 1) v.sub(pivot).multiplyScalar(grow).add(pivot);
       matrix.makeScale(...Array(3).fill(size * grow)).setPosition(v);
@@ -368,7 +372,11 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     },
     setZoom(state) {
       zoomState = state;
-      if (state.scale > 1) { scaledGroup = state.group; pivot.copy(centres.get(state.id)); }
+      if (state.scale > 1) {
+        // On the journey the whole inside grows around the food, so nothing jumps from organ to organ.
+        scaledGroup = step ? everything : state.group;
+        if (!step) pivotGoal.copy(centres.get(state.id));
+      }
     },
     setStep(next) { step = next; stepTime = 0; if (next) turnCut = true; },
     // Cut a hollow part open towards the viewer, or close it (null).
@@ -396,6 +404,8 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
       const eye = group.worldToLocal(eyeWorld.clone());
       if (time >= nextCheck) { nextCheck = time + 0.5; findCovering(eyeWorld); }
       if (turnCut) { turnCut = false; cut.set(eye.x, 0, eye.z).normalize(); }
+      if (step) pivotGoal.set(...foodAt(warpedPath, step.from, step.to, stepTime * 1.12));
+      if (scale < 1.01) pivot.copy(pivotGoal); else pivot.lerp(pivotGoal, 1 - Math.exp(-dt * (step ? 0.9 : 7)));
       scale = ease(scale, zoomState.scale, dt);
       if (Math.abs(scale - 1) < 0.002 && zoomState.scale === 1) { scale = 1; scaledGroup = new Set(); }
       if (lining) lining.visible = selected === 'magenschleimhaut';

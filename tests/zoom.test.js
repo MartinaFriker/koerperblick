@@ -45,3 +45,10 @@ test('selecting the same part again keeps the zoom', () => {
   z.select('a');
   assert.equal(z.state.scale, 2);
 });
+test('following the food to the next organ keeps the size', () => {
+  const z = createZoom(PARTS);
+  z.follow('a');
+  z.by(3);
+  z.follow('c');
+  assert.deepEqual(z.state, { id: 'c', scale: 3, group: new Set(['c', 'b']), pale: new Set(['a', 'd']) });
+});

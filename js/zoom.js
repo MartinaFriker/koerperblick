@@ -10,6 +10,8 @@ export function createZoom(parts) {
       if (next !== id) scale = 1;
       id = next;
     },
+    // The food moved on to this part: stay as large as before.
+    follow(next) { id = next; },
     by(factor) {
       if (id && Number.isFinite(factor)) scale = Math.min(MAX_ZOOM, Math.max(1, scale * factor));
     },

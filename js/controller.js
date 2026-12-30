@@ -33,7 +33,8 @@ export function createController({ view, voice, theme, level, onChange = () => {
     view.setZoom(zoom.state);
     onChange({
       selected, name: part?.name ?? null, caption, open, canOpen: !!part?.hollow, feeding,
-      running: sequence.running, speaking: sequence.running || talk !== null, paused, scale: zoom.state.scale,
+      running: sequence.running, speaking: sequence.running || talk !== null, paused,
+      scale: zoom.state.scale, canZoom: zoom.state.id !== null,
     });
   };
   const choose = id => {
@@ -48,6 +49,7 @@ export function createController({ view, voice, theme, level, onChange = () => {
 
   sequence.onStep(step => {
     view.setStep(step);
+    if (step) zoom.follow(step.part[level]); else zoom.select(selected);
     if (step) caption = step.text[level];
     else paused = false;
     show();

@@ -33,9 +33,9 @@ export function startFlat({ settings, assets, voice, stage }) {
         stage.querySelector('#buttons').hidden = s.feeding;
         stage.querySelector('#foods').hidden = !s.feeding;
         button('togglePause').disabled = !s.speaking;
-        button('plus').disabled = !s.selected || s.scale >= 4;
+        button('plus').disabled = !s.canZoom || s.scale >= 4;
         button('minus').disabled = s.scale <= 1;
-        button('back').disabled = !s.selected;
+        button('back').disabled = !s.canZoom;
       },
     });
 

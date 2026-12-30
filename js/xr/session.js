@@ -90,7 +90,7 @@ export async function startXR({ settings, assets, voice }) {
         ] : [
           [{ do: 'info', label: 'Info', main: true }, { do: 'togglePause', picto: s.paused ? 'weiterspielen' : 'togglePause', label: s.paused ? 'Weiter' : 'Pause', on: !!s.speaking }, { do: 'again', label: 'Nochmals' }],
           [{ do: 'offer', label: 'Essen geben' }, { do: 'toggleOpen', picto: s.open ? 'close' : 'toggleOpen', label: s.open ? 'Schliessen' : 'Hineinschauen', on: !!s.canOpen }],
-          [{ do: 'plus', label: 'Grösser', on: !!s.selected && s.scale < 4 }, { do: 'minus', label: 'Kleiner', on: s.scale > 1 }, { do: 'back', label: 'Zurück', on: !!s.selected }],
+          [{ do: 'plus', label: 'Grösser', on: !!s.canZoom && s.scale < 4 }, { do: 'minus', label: 'Kleiner', on: s.scale > 1 }, { do: 'back', label: 'Zurück', on: !!s.canZoom }],
           [{ do: 'refit', label: onPerson ? 'Neu anpassen' : 'Neu hinstellen' }, leave],
         ]);
       } else {

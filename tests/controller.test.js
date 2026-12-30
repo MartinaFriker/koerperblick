@@ -167,3 +167,32 @@ test('food can be put away again, and the plain process has no special food', ()
   c.tap('magen');
   assert.equal(state().feeding, false);
 });
+test('the journey can be enlarged, and stays so from organ to organ', async () => {
+  const { c, view, state, finish } = setup();
+  assert.equal(state()?.canZoom ?? false, false);
+  c.process();
+  assert.equal(state().canZoom, true);
+  c.zoomBy(3);
+  assert.deepEqual([view.zoom.id, view.zoom.scale, state().scale, view.step], ['mund', 3, 3, 'kauen']);
+  await finish();
+  assert.deepEqual([view.zoom.id, view.zoom.scale, view.step], ['speiseroehre', 3, 'schlucken']);
+});
+test('back during an enlarged journey returns to real size and the journey goes on', () => {
+  const { c, view, state } = setup();
+  c.process();
+  c.zoomBy(3);
+  c.back();
+  assert.deepEqual([view.zoom.scale, state().running], [1, true]);
+  c.back();
+  assert.equal(state().running, false);
+});
+test('after the journey, or when a part is tapped, nothing stays enlarged', async () => {
+  const { c, view, state, finish } = setup();
+  c.process();
+  for (let i = 0; i < theme.steps.length; i++) { c.zoomBy(3); await finish(); }
+  assert.deepEqual([view.step, view.zoom.scale, state().canZoom], [null, 1, false]);
+  c.process();
+  c.zoomBy(3);
+  c.tap('magen');
+  assert.deepEqual([view.zoom.scale, view.zoom.id], [1, 'magen']);
+});
