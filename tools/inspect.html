@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><title>Organe prüfen</title>
+<style>body{margin:0;background:#1d2433}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+// Development page: shows raw BodyParts3D meshes (tools/source) for a visual check.
+// ?view=front|side|back &only=group,group &skin=1
+import * as THREE from 'three';
+import { OBJLoader } from 'three/addons/loaders/OBJLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => 'FJ' + (a + i));
+const GROUPS = {
+  teeth: ['#ffffff', range(1254, 1281)], tongue: ['#ff8fa3', ['FJ2761']],
+  glands: ['#ffd166', range(2765, 2768)], throat: ['#ffa07a', ['FJ2770']],
+  gullet: ['#ff9f5a', ['FJ2563']], stomach: ['#ff6f91', ['FJ2564']],
+  small: ['#ffc48c', range(2573, 2628).filter(i => i !== 'FJ2599')],
+  large: ['#c98bdb', ['FJ2565', 'FJ2566', 'FJ2567', 'FJ2568', 'FJ2569', 'FJ2570', 'FJ2571', 'FJ2572', 'FJ2599']],
+  liver: ['#b5533c', ['FJ2816', ...range(2818, 2824)]], gall: ['#5fbf60', ['FJ2817']],
+  pancreas: ['#f2d14b', ['FJ1895', 'FJ1896', 'FJ2629', 'FJ2630']],
+};
+const q = new URLSearchParams(location.search);
+const only = q.get('only')?.split(',');
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight); document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, 0x556, 2));
+const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(1, 2, 3); scene.add(sun);
+const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root); // source is Z-up, mm
+const loader = new OBJLoader(); const report = {};
+const load = async (id, name, material) => {
+  try {
+    const obj = await loader.loadAsync(`source/${id}.obj`);
+    obj.traverse(m => { if (m.isMesh) { m.material = material; (report[name] ??= { files: 0, tris: 0 }).tris += m.geometry.attributes.position.count / 3; } });
+    report[name].files++; root.add(obj);
+  } catch (e) { (report.missing ??= []).push(id); }
+};
+await Promise.all(Object.entries(GROUPS).filter(([n]) => !only || only.includes(n)).flatMap(([n, [c, ids]]) => {
+  const mat = new THREE.MeshStandardMaterial({ color: c, roughness: .6, side: THREE.DoubleSide }); return ids.map(id => load(id, n, mat));
+}));
+if (q.get('skin')) await load('FJ2810', 'skin', new THREE.MeshStandardMaterial({ color: '#9ec5ff', transparent: true, opacity: .18, depthWrite: false }));
+scene.updateMatrixWorld(true);
+const box = new THREE.Box3().setFromObject(root), c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+report.sizeMm = s.toArray().map(Math.round); report.min = box.min.toArray().map(Math.round);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, 10, 20000);
+const d = Math.max(s.y, s.x / cam.aspect) * 2.05;
+const dir = { front: [0, 0, 1], back: [0, 0, -1], side: [1, 0, 0] }[q.get('view') ?? 'front'];
+cam.position.copy(c).addScaledVector(new THREE.Vector3(...dir), d);
+const controls = new OrbitControls(cam, renderer.domElement); controls.target.copy(c); controls.update();
+renderer.setAnimationLoop(() => renderer.render(scene, cam)); window.report = report;
+</script></html>

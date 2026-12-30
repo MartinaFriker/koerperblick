@@ -1,0 +1,5 @@
+node_modules/
+tools/source/
+.DS_Store
+assets/voice/platzhalter/
+.superpowers/
