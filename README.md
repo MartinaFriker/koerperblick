@@ -9,6 +9,8 @@ Design: `docs/superpowers/specs/2026-12-30-koerperblick-design.md`. Live: https:
 - **Level:** *Einfach*, *Mittel*, *Genau* (number of parts and length of the texts; no Latin names anywhere).
 - **View:** *An einer Person* (headset, on a real person), *Figur im Raum* (headset), *Am Bildschirm*.
 - Tap a part or its label: its name is spoken. *Info* explains the selected part, or the whole process if nothing is selected. *Grösser* / *Kleiner* enlarges the part in its place.
+- *Hineinschauen* opens the front wall of hollow parts (gullet, stomach, bowel).
+- *Essen geben* offers an apple, bread and a banana. Screen: drag to the mouth or tap. Headset: grab with the trigger or a pinch and carry it to the mouth, or aim at the mouth and let go; the board works too. Then the whole way through the body is shown, the organ at work opens by itself.
 - The choice is kept in the link: `?level=mittel&view=person`. Nothing is stored or sent; the app never reads the camera image.
 
 ### Fitting to a person
@@ -21,7 +23,7 @@ Edit `docs/texte-verdauung.md`, then run `npm run content` and `npm test`. New t
 
 ## Voice
 
-One file per line: `assets/voice/<folder>/<key>.m4a`. `npm run voice` creates a **placeholder** with the Mac's own voice; it is git-ignored and must not be published. Before publishing, put real recordings in a new folder, set `VOICE_FOLDER` in `js/start.js` and `sw.js`, and run `node tools/make-voice.mjs --check <folder>` to list what is missing. Without a recording the text is still shown.
+One file per line: `assets/voice/<folder>/<key>.m4a`. `npm run voice` creates a **placeholder** with the Mac's own voice; it is git-ignored and must not be published. Before publishing, put real recordings in a new folder, set `VOICE_FOLDER` in `js/start.js` and `sw.js`, and run `node tools/make-voice.mjs --check <folder>` to list what is missing. Without a recording, a German voice of the device speaks (only voices that work without internet); if there is none, as may be the case on the headset, the text is shown.
 
 ## 3D model
 
@@ -37,6 +39,7 @@ No build step for the app. Serve the folder, e.g. `python3 -m http.server 8648`;
 
 ### To check on a real headset
 
+- Is there a German device voice? Can the food be grabbed with controllers and with bare hands?
 - Does the body fit an adult and a child? Do the organs seem to be inside the body?
 - Is the picture smooth (72 frames per second), also on *Genau*?
 - Are labels and board readable? Does it work with bare hands?

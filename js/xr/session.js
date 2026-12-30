@@ -5,6 +5,7 @@ import { createController } from '../controller.js';
 import { defaultFit, transformFit } from '../fit.js';
 import { addLights } from '../scene.js';
 import { createFitFlow, createGather, lineAfter } from './fit-flow.js';
+import { createMeal } from './meal.js';
 import { createPanel } from './panel.js';
 import { createPointers } from './pointer.js';
 
@@ -44,9 +45,28 @@ export async function startXR({ settings, assets, voice }) {
     let fit = null, state = null, notice = '';
     const eye = new THREE.Vector3(), look = new THREE.Vector3();
 
-    const controller = createController({ view, voice, theme, level: settings.level, onChange: s => { state = s; if (mode === 'ansehen') { if (s.caption || s.name) notice = ''; showPanel(); } } });
+    const meal = createMeal({
+      scene, ids: theme.foods.map(f => f.id),
+      onTake: () => announce('zum-mund', true),
+      onEat: id => controller.give(id),
+    });
+    cleanups.push(() => meal.dispose());
+    // The food floats between viewer and person, below the line of sight.
+    function offerMeal() {
+      const mouth = view.mouth(new THREE.Vector3());
+      const ahead = mouth.clone().sub(eye).setY(0);
+      const distance = ahead.length();
+      ahead.normalize();
+      const at = eye.clone().addScaledVector(ahead, Math.min(0.85, distance * 0.5)).setY(Math.max(0.7, eye.y - 0.36));
+      meal.show(at, new THREE.Vector3(-ahead.z, 0, ahead.x), mouth);
+    }
 
-    async function announce(key) {
+    const controller = createController({ view, voice, theme, level: settings.level, onChange: s => { if (s.caption !== state?.caption || !s.feeding) over = false; state = s; if (meal.visible !== s.feeding) { if (s.feeding) offerMeal(); else meal.hide(); } if (mode === 'ansehen') { if (s.caption || s.name) notice = ''; showPanel(); } } });
+
+    // over: show it even while the controller has its own text.
+    let over = false;
+    async function announce(key, first = false) {
+      over = first;
       notice = theme.ui[key];
       showPanel();
       const result = await voice.say(`ui-${key}`, theme.ui[key]);
@@ -63,20 +83,22 @@ export async function startXR({ settings, assets, voice }) {
       const leave = { do: 'leave', label: 'Beenden' };
       if (mode === 'ansehen') {
         const s = state ?? {};
-        panel.setText(s.caption || s.name || notice);
-        panel.setButtons([
-          [{ do: 'info', label: 'Info', main: true }, { do: 'togglePause', label: s.paused ? 'Weiter' : 'Pause', on: !!s.speaking }, { do: 'again', label: 'Nochmals' }],
+        panel.setText(over ? notice : s.caption || s.name || notice);
+        panel.setButtons(s.feeding ? [
+          theme.foods.map(f => ({ do: f.id, label: f.name })),
+          [{ do: 'back', label: 'Zurück' }, leave],
+        ] : [
+          [{ do: 'info', label: 'Info', main: true }, { do: 'togglePause', picto: s.paused ? 'weiterspielen' : 'togglePause', label: s.paused ? 'Weiter' : 'Pause', on: !!s.speaking }, { do: 'again', label: 'Nochmals' }],
+          [{ do: 'offer', label: 'Essen geben' }, { do: 'toggleOpen', picto: s.open ? 'close' : 'toggleOpen', label: s.open ? 'Schliessen' : 'Hineinschauen', on: !!s.canOpen }],
           [{ do: 'plus', label: 'Grösser', on: !!s.selected && s.scale < 4 }, { do: 'minus', label: 'Kleiner', on: s.scale > 1 }, { do: 'back', label: 'Zurück', on: !!s.selected }],
           [{ do: 'refit', label: onPerson ? 'Neu anpassen' : 'Neu hinstellen' }, leave],
         ]);
       } else {
         panel.setText(notice);
         panel.setButtons(flow.state === 'fein' ? [
-          [{ do: 'links', label: '← links' }, { do: 'rechts', label: 'rechts →' }],
-          [{ do: 'naeher', label: 'näher' }, { do: 'weiter', label: 'weiter weg' }],
-          [{ do: 'schmaler', label: 'schmaler' }, { do: 'breiter', label: 'breiter' }],
-          [{ do: 'laenger', label: 'Bauch tiefer' }, { do: 'kuerzer', label: 'Bauch höher' }],
-          [{ do: 'drehenlinks', label: '⟲ drehen' }, { do: 'drehenrechts', label: 'drehen ⟳' }],
+          [{ do: 'links', label: 'links' }, { do: 'rechts', label: 'rechts' }, { do: 'naeher', label: 'näher' }, { do: 'weiter', label: 'weiter weg' }],
+          [{ do: 'schmaler', label: 'schmaler' }, { do: 'breiter', label: 'breiter' }, { do: 'laenger', label: 'Bauch tiefer' }, { do: 'kuerzer', label: 'Bauch höher' }],
+          [{ do: 'drehenlinks', label: 'drehen' }, { do: 'drehenrechts', label: 'drehen' }],
           [{ do: 'confirm', label: 'Passt', main: true }],
           [{ do: 'refit', label: 'Neu anpassen' }, leave],
         ] : [[{ do: 'refit', label: 'Von vorne' }, leave]]);
@@ -127,17 +149,23 @@ export async function startXR({ settings, assets, voice }) {
     const actions = {
       ...controller,
       plus: () => controller.zoomBy(1.4), minus: () => controller.zoomBy(1 / 1.4),
+      ...Object.fromEntries(theme.foods.map(f => [f.id, () => meal.feed(f.id)])),
       confirm: () => flow.confirm(), refit: begin, leave: () => session.end(),
       ...Object.fromEntries(Object.entries(NUDGE).map(([name, change]) => [name, () => nudge(change)])),
     };
 
-    const { pointers, dispose } = createPointers(renderer, scene, p => {
-      if (mode === 'warten') return;
+    const { pointers, dispose } = createPointers(renderer, scene, {
+      onGrab: p => { if (mode === 'ansehen' && !panel.pick(p.raycaster)) meal.grab(p); },
+      onRelease: p => meal.release(p, p.aim()),
+      onSelect,
+    });
+    function onSelect(p) {
+      if (mode === 'warten' || meal.holds(p)) return;
       const button = panel.pick(p.raycaster);
       if (button) { if (button.do) actions[button.do](); return; }
       if (mode === 'anpassen') flow.point(p.aim(), eye.toArray());
-      else controller.tap(view.pick(p.raycaster)?.id ?? null);
-    });
+      else if (!meal.visible) controller.tap(view.pick(p.raycaster)?.id ?? null);
+    }
     cleanups.push(dispose);
 
     // Markers for the aimed points and a level line that helps to aim.
@@ -177,6 +205,7 @@ export async function startXR({ settings, assets, voice }) {
       if (e.transform && fit && mode === 'ansehen') {
         fit = transformFit(fit, e.transform.inverse.matrix);
         applyFit();
+        if (meal.visible) offerMeal();
       } else if (mode !== 'warten') {
         begin();
         if (onPerson) announce('verrutscht');
@@ -203,7 +232,10 @@ export async function startXR({ settings, assets, voice }) {
         p.aim();
         const button = panel.pick(p.raycaster);
         hovered ??= button?.do ?? null;
+        const snack = meal.pick(p.raycaster);
         if (button) p.setLength(button.distance);
+        else if (meal.holds(p)) p.setLength(0.2);
+        else if (snack) p.setLength(snack.distance);
         else if (now >= nextHover) p.setLength(mode === 'ansehen' ? view.pick(p.raycaster)?.distance ?? 2.5 : 2.5);
         const [x, y] = p.stick();
         if (x || y) {
@@ -219,11 +251,12 @@ export async function startXR({ settings, assets, voice }) {
       if (now >= nextHover) nextHover = now + 120; // testing the organs is costly
       panel.hover(hovered);
       drawFitting(active.find(p => p.source.handedness === 'right') ?? active[0]);
+      meal.update(dt);
       if (view.group.visible) view.update(dt, camera, controller.progress()?.t ?? 0);
       renderer.render(scene, camera);
     });
     cleanups.unshift(() => { renderer.setAnimationLoop(null); controller.close(); });
-    if (new URLSearchParams(location.search).has('emulate')) window.koerperblick = { renderer, view, flow, panel, get fit() { return fit; }, get mode() { return mode; }, get state() { return state; }, get notice() { return notice; } };
+    if (new URLSearchParams(location.search).has('emulate')) window.koerperblick = { renderer, view, flow, panel, meal, get fit() { return fit; }, get mode() { return mode; }, get state() { return state; }, get notice() { return notice; } };
     await ended;
   } catch (e) {
     session.end().catch(() => {});

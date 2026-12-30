@@ -1,7 +1,7 @@
 // Rays from both controllers or hands, with a visible beam and end point.
 import * as THREE from 'three';
 
-export function createPointers(renderer, scene, onSelect) {
+export function createPointers(renderer, scene, { onSelect, onGrab, onRelease }) {
   const beam = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0, -1)]);
   const dot = new THREE.SphereGeometry(0.008, 12, 8);
   const pointers = [0, 1].map(i => {
@@ -12,12 +12,15 @@ export function createPointers(renderer, scene, onSelect) {
     object.add(line, end);
     const p = { object, line, end, source: null, raycaster: new THREE.Raycaster() };
     object.addEventListener('connected', e => { p.source = e.data; });
-    object.addEventListener('disconnected', () => { p.source = null; });
+    object.addEventListener('disconnected', () => { onRelease(p); p.source = null; });
+    object.addEventListener('selectstart', () => { p.aim(); onGrab(p); });
     object.addEventListener('select', () => {
       p.source?.gamepad?.hapticActuators?.[0]?.pulse?.(0.3, 30);
       p.aim();
       onSelect(p);
     });
+    // Comes after "select", also when the press was broken off.
+    object.addEventListener('selectend', () => { p.aim(); onRelease(p); });
     p.aim = () => {
       object.updateWorldMatrix(true, false);
       p.raycaster.ray.origin.setFromMatrixPosition(object.matrixWorld);

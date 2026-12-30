@@ -1,8 +1,10 @@
 // Floating board for the headset: a text and big buttons, used with the ray.
 import * as THREE from 'three';
+import { drawPicto } from '../pictos.js';
 
 const WIDTH = 0.62, PIXELS = 1000; // metres, texture pixels across
 const PX = WIDTH / PIXELS;
+const ROW = 190; // height of a button, texture pixels
 const FONT = 'system-ui, sans-serif';
 
 function board(w, h, draw) {
@@ -53,7 +55,7 @@ export function createPanel() {
   return {
     group,
     setText(value) { if (value !== shown) { shown = value; text.userData.redraw(value); } },
-    // rows: [[{ do, label, on, main }]]
+    // rows: [[{ do, label, picto?, on, main }]]; the picto is named like the button
     setButtons(rows) {
       const next = JSON.stringify(rows);
       if (next === key) return;
@@ -62,19 +64,20 @@ export function createPanel() {
       buttons = rows.flatMap((row, r) => {
         const w = (PIXELS - (row.length - 1) * 20) / row.length;
         return row.map((spec, i) => {
-          const b = board(Math.round(w), 130, (c, hover) => {
+          const b = board(Math.round(w), ROW, (c, hover) => {
             c.globalAlpha = spec.on === false ? 0.4 : 1;
             c.fillStyle = hover && spec.on !== false ? '#a9e6f5' : spec.main ? '#ffd54d' : '#ffffff';
-            c.beginPath(); c.roundRect(4, 4, w - 8, 122, 61); c.fill();
+            c.beginPath(); c.roundRect(4, 4, w - 8, ROW - 8, 40); c.fill();
+            drawPicto(c, spec.picto ?? spec.do, w / 2 - 56, 14, 112);
             c.fillStyle = '#14263a';
             c.textAlign = 'center'; c.textBaseline = 'middle';
-            let size = 56;
-            do { size -= 2; c.font = `700 ${size}px ${FONT}`; } while (c.measureText(spec.label).width > w - 50 && size > 20);
-            c.fillText(spec.label, w / 2, 68);
+            let size = 48;
+            do { size -= 2; c.font = `700 ${size}px ${FONT}`; } while (c.measureText(spec.label).width > w - 36 && size > 20);
+            c.fillText(spec.label, w / 2, 153);
           });
           b.userData.spec = spec;
           b.userData.redraw(false);
-          b.position.set((-PIXELS / 2 + i * (w + 20) + w / 2) * PX, -(r * 150 + 65) * PX - 0.01, 0);
+          b.position.set((-PIXELS / 2 + i * (w + 20) + w / 2) * PX, -(r * (ROW + 16) + ROW / 2) * PX - 0.01, 0);
           group.add(b);
           return b;
         });
