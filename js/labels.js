@@ -13,3 +13,7 @@ export function layoutLabels(anchors, height) {
     return column;
   });
 }
+
+// Distance of a label's centre from the body's middle line.
+// limit: half of the width that can be seen (Infinity in the headset).
+export const labelCentre = (inner, width, limit) => Math.max(width / 2, Math.min(inner + width / 2, limit - width / 2));

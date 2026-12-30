@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { layoutLabels } from '../js/labels.js';
+import { layoutLabels, labelCentre } from '../js/labels.js';
 
 test('labels never overlap, keep the order of their anchors and stay near the body', () => {
   const anchors = Array.from({ length: 15 }, (_, i) => ({ id: 'p' + i, x: ((i * 7) % 5) - 2, y: 1.0 + ((i * 13) % 15) * 0.02 }));
@@ -27,4 +27,10 @@ test('labels go to the side their part is on; one or none also work', () => {
 test('a single label also goes to the side of its part', () => {
   assert.equal(layoutLabels([{ id: 'a', x: -0.1, y: 1 }], 0.06)[0].side, -1);
   assert.equal(layoutLabels([{ id: 'a', x: 0.1, y: 1 }], 0.06)[0].side, 1);
+});
+test('a label stays inside the visible width, but never moves past the middle', () => {
+  assert.ok(Math.abs(labelCentre(0.36, 0.4, Infinity) - 0.56) < 1e-9);
+  assert.ok(Math.abs(labelCentre(0.36, 0.4, 0.7) - 0.5) < 1e-9);
+  assert.ok(Math.abs(labelCentre(0.36, 0.2, 0.7) - 0.46) < 1e-9);
+  assert.equal(labelCentre(0.36, 0.4, 0.1), 0.2);
 });

@@ -33,3 +33,22 @@ export function createFitFlow(say) {
     get marks() { return STEPS.map(s => points[s]).filter(Boolean); },
   };
 }
+
+// Adds up small changes and hands them over every few tenths of a second:
+// reshaping the body is too costly for every single picture.
+export function createGather(every) {
+  let sum = null, time = 0;
+  const flush = () => { const s = sum; sum = null; time = 0; return s; };
+  return {
+    add(change, dt) {
+      sum ??= {};
+      for (const [k, v] of Object.entries(change)) sum[k] = (sum[k] ?? 0) + v;
+      time += dt;
+      return time >= every ? flush() : null;
+    },
+    flush,
+  };
+}
+
+// The line that follows on its own once a line was spoken, or null.
+export const lineAfter = (key, state) => (['start', 'verrutscht'].includes(key) && state === 'boden' ? 'boden' : null);

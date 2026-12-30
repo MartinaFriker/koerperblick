@@ -49,6 +49,7 @@ export function startFlat({ settings, assets, voice, stage }) {
       camera.position.set(0, TOP + 0.02 - span / 2, distance);
       if (span > (TOP - BOTTOM) / free) camera.position.y = (TOP + BOTTOM) / 2 - 0.12 * span;
       camera.lookAt(0, camera.position.y, 0);
+      view.setLabelLimit((span * camera.aspect) / 2 - 0.03);
     }
     resize();
 

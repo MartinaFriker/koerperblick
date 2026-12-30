@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createFitFlow } from '../js/xr/fit-flow.js';
+import { createFitFlow, createGather, lineAfter } from '../js/xr/fit-flow.js';
 
 const VIEWER = [0, 1.6, 0];
 // A ray from the viewer's hand to a point in the room.
@@ -64,4 +64,22 @@ test('starting over forgets everything; confirming too early does nothing', () =
   assert.deepEqual([flow.state, flow.fit, flow.marks.length], ['boden', null, 0]);
   flow.adjust({ dx: 1 });
   assert.equal(flow.fit, null);
+});
+
+test('small changes are collected, so the costly reshaping runs only now and then', () => {
+  const g = createGather(0.2);
+  assert.equal(g.add({ width: 0.01 }, 0.1), null);
+  const sum = g.add({ width: 0.02, torso: 0.005 }, 0.11);
+  assert.ok(Math.abs(sum.width - 0.03) < 1e-9 && sum.torso === 0.005);
+  assert.equal(g.flush(), null);
+  g.add({ torso: 0.01 }, 0.05);
+  assert.deepEqual(g.flush(), { torso: 0.01 });
+  assert.equal(g.flush(), null);
+});
+
+test('the floor instruction follows the greeting and the "moved" message', () => {
+  assert.equal(lineAfter('start', 'boden'), 'boden');
+  assert.equal(lineAfter('verrutscht', 'boden'), 'boden');
+  assert.equal(lineAfter('start', 'kopf'), null);
+  assert.equal(lineAfter('boden', 'boden'), null);
 });

@@ -4,7 +4,7 @@ import { createBodyView } from '../body.js';
 import { createController } from '../controller.js';
 import { defaultFit, transformFit } from '../fit.js';
 import { addLights } from '../scene.js';
-import { createFitFlow } from './fit-flow.js';
+import { createFitFlow, createGather, lineAfter } from './fit-flow.js';
 import { createPanel } from './panel.js';
 import { createPointers } from './pointer.js';
 
@@ -50,7 +50,8 @@ export async function startXR({ settings, assets, voice }) {
       notice = theme.ui[key];
       showPanel();
       const result = await voice.say(`ui-${key}`, theme.ui[key]);
-      if (key === 'start' && result === 'done' && mode === 'anpassen' && flow.state === 'boden') announce('boden');
+      const next = lineAfter(key, flow.state);
+      if (next && result === 'done' && mode === 'anpassen') announce(next);
     }
     const flow = createFitFlow(key => {
       if (flow.state === 'fein') { fit = flow.fit; applyFit(); view.setOutline(true); }
@@ -122,6 +123,7 @@ export async function startXR({ settings, assets, voice }) {
       view.setFit(fit);
     }
 
+    const shape = createGather(0.2);
     const actions = {
       ...controller,
       plus: () => controller.zoomBy(1.4), minus: () => controller.zoomBy(1 / 1.4),
@@ -195,6 +197,7 @@ export async function startXR({ settings, assets, voice }) {
         if (mode === 'warten') begin();
       }
       const active = pointers.filter(p => p.source);
+      let shaping = false;
       let hovered = null;
       for (const p of active) {
         p.aim();
@@ -205,9 +208,14 @@ export async function startXR({ settings, assets, voice }) {
         const [x, y] = p.stick();
         if (x || y) {
           if (mode === 'ansehen') controller.zoomBy(Math.exp(-y * dt * 1.6));
-          else if (flow.state === 'fein') nudge(p.source.handedness === 'left' ? { width: x * dt * 0.3, torso: y * dt * 0.15 } : { side: x * dt * 0.3, near: y * dt * 0.3 });
+          else if (flow.state === 'fein' && p.source.handedness === 'left') {
+            shaping = true;
+            const change = shape.add({ width: x * dt * 0.3, torso: y * dt * 0.15 }, dt);
+            if (change) nudge(change);
+          } else if (flow.state === 'fein') nudge({ side: x * dt * 0.3, near: y * dt * 0.3 });
         }
       }
+      if (!shaping) { const rest = shape.flush(); if (rest && flow.state === 'fein') nudge(rest); }
       if (now >= nextHover) nextHover = now + 120; // testing the organs is costly
       panel.hover(hovered);
       drawFitting(active.find(p => p.source.handedness === 'right') ?? active[0]);

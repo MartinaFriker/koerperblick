@@ -2,7 +2,7 @@
 // It is placed and stretched by a Fit and knows nothing about where that comes from.
 import * as THREE from 'three';
 import { warpPoint, MODEL } from './fit.js';
-import { layoutLabels } from './labels.js';
+import { layoutLabels, labelCentre } from './labels.js';
 import { foodAt } from './food.js';
 import { partsFor } from './content.js';
 
@@ -167,6 +167,8 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
   const ray = new THREE.Raycaster();
   let shapeKey = '';
 
+  let labelLimit = Infinity;
+
   function stretch() {
     for (const { geometry, base: source } of shapes) {
       const out = geometry.attributes.position.array;
@@ -244,7 +246,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
       if (!l.mesh.visible) continue;
       const width = LABEL_HEIGHT * l.aspect, on = id === selected;
       const grow = on ? 1.25 : 1;
-      l.target.copy(right).multiplyScalar(l.side * (LABEL_SIDE * Math.max(0.7, fit.widthScale) + extra + (width * grow) / 2));
+      l.target.copy(right).multiplyScalar(l.side * labelCentre(LABEL_SIDE * Math.max(0.7, fit.widthScale) + extra, width * grow, labelLimit));
       l.target.y = l.y;
       l.mesh.position.copy(l.target);
       l.mesh.scale.set(width * grow, LABEL_HEIGHT * grow, 1);
@@ -310,6 +312,8 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
       const key = [fit.height, fit.shoulderY, fit.hipY, fit.widthScale, fit.headScale].map(x => x.toFixed(4)).join();
       if (key !== shapeKey) { shapeKey = key; stretch(); }
     },
+    // Half of the width that can be seen, so that labels are not cut off.
+    setLabelLimit(limit) { labelLimit = limit; },
     select(id) {
       if (id === selected) return;
       selected = id;
