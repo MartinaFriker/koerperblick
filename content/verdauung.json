@@ -1,0 +1,506 @@
+{
+  "title": "Verdauung",
+  "parts": [
+    {
+      "id": "mund",
+      "name": "Mund",
+      "levels": {
+        "einfach": {
+          "text": "Das ist der Mund. Hier kaust du das Essen.",
+          "meshes": [
+            "zaehne",
+            "zunge"
+          ],
+          "connected": [
+            "speiseroehre"
+          ]
+        },
+        "mittel": {
+          "text": "Im Mund beginnt die Verdauung. Die Zähne zerkleinern das Essen, die Zunge schiebt es hin und her.",
+          "meshes": [
+            "zaehne",
+            "zunge"
+          ],
+          "connected": [
+            "speiseroehre"
+          ]
+        }
+      }
+    },
+    {
+      "id": "zaehne",
+      "name": "Zähne",
+      "levels": {
+        "genau": {
+          "text": "Die Schneidezähne beissen ab. Die Backenzähne zermahlen das Essen. Je kleiner die Stücke sind, desto leichter lassen sie sich verdauen.",
+          "meshes": [
+            "zaehne"
+          ],
+          "connected": [
+            "zunge"
+          ]
+        }
+      }
+    },
+    {
+      "id": "zunge",
+      "name": "Zunge",
+      "levels": {
+        "genau": {
+          "text": "Die Zunge ist ein Muskel. Sie bewegt das Essen im Mund und schiebt es zum Schlucken nach hinten. Mit ihr schmeckst du auch.",
+          "meshes": [
+            "zunge"
+          ],
+          "connected": [
+            "zaehne",
+            "speiseroehre"
+          ]
+        }
+      }
+    },
+    {
+      "id": "speicheldruesen",
+      "name": "Speicheldrüsen",
+      "levels": {
+        "genau": {
+          "text": "Die Speicheldrüsen stellen Speichel her, meist etwa einen Liter am Tag. Er macht das Essen feucht und beginnt, Stärke zu zerlegen.",
+          "meshes": [
+            "speicheldruesen"
+          ],
+          "connected": [
+            "zunge"
+          ]
+        }
+      }
+    },
+    {
+      "id": "speiseroehre",
+      "name": "Speiseröhre",
+      "levels": {
+        "einfach": {
+          "text": "Das ist die Speiseröhre. Durch sie rutscht das Essen in den Magen.",
+          "meshes": [
+            "speiseroehre"
+          ],
+          "connected": [
+            "mund",
+            "magen"
+          ]
+        },
+        "mittel": {
+          "text": "Die Speiseröhre ist ein Schlauch aus Muskeln. Sie schiebt das Essen vom Mund in den Magen.",
+          "meshes": [
+            "speiseroehre"
+          ],
+          "connected": [
+            "mund",
+            "magen"
+          ]
+        },
+        "genau": {
+          "text": "Die Speiseröhre ist etwa 25 Zentimeter lang. Ihre Muskeln schieben das Essen in Wellen nach unten. Das klappt sogar, wenn du liegst.",
+          "meshes": [
+            "speiseroehre"
+          ],
+          "connected": [
+            "zunge",
+            "magen"
+          ]
+        }
+      }
+    },
+    {
+      "id": "magen",
+      "name": "Magen",
+      "levels": {
+        "einfach": {
+          "text": "Das ist der Magen. Er knetet das Essen zu Brei.",
+          "meshes": [
+            "magen"
+          ],
+          "connected": [
+            "speiseroehre",
+            "duenndarm"
+          ]
+        },
+        "mittel": {
+          "text": "Der Magen knetet das Essen und mischt es mit Magensaft. So entsteht ein Brei.",
+          "meshes": [
+            "magen"
+          ],
+          "connected": [
+            "speiseroehre",
+            "duenndarm"
+          ]
+        },
+        "genau": {
+          "text": "Der Magen ist ein dehnbarer Beutel aus Muskeln. Er knetet das Essen und mischt es mit Magensaft. Den Brei gibt er nach und nach in den Dünndarm ab.",
+          "meshes": [
+            "magen"
+          ],
+          "connected": [
+            "speiseroehre",
+            "zwoelffingerdarm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "magenschleimhaut",
+      "name": "Magenschleimhaut",
+      "levels": {
+        "genau": {
+          "text": "Die Magenschleimhaut kleidet den Magen innen aus. Sie stellt den sauren Magensaft her. Eine Schleimschicht schützt den Magen vor der eigenen Säure.",
+          "meshes": [],
+          "connected": [
+            "magen"
+          ]
+        }
+      }
+    },
+    {
+      "id": "leber",
+      "name": "Leber",
+      "levels": {
+        "mittel": {
+          "text": "Die Leber stellt Gallensaft her. Er hilft bei der Verdauung von Fett. Die Leber entfernt auch schädliche Stoffe aus dem Blut.",
+          "meshes": [
+            "leber"
+          ],
+          "connected": [
+            "gallenblase"
+          ]
+        },
+        "genau": {
+          "text": "Die Leber stellt Gallensaft her, speichert Zucker und baut schädliche Stoffe ab. Das Blut aus dem Darm fliesst zuerst zu ihr.",
+          "meshes": [
+            "leber"
+          ],
+          "connected": [
+            "gallenblase"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gallenblase",
+      "name": "Gallenblase",
+      "levels": {
+        "mittel": {
+          "text": "Die Gallenblase ist ein kleiner Beutel. Sie speichert den Gallensaft aus der Leber.",
+          "meshes": [
+            "gallenblase"
+          ],
+          "connected": [
+            "leber"
+          ]
+        },
+        "genau": {
+          "text": "Die Gallenblase speichert den Gallensaft aus der Leber. Kommt fettiges Essen in den Darm, gibt sie ihn ab. Er verteilt das Fett in winzige Tröpfchen.",
+          "meshes": [
+            "gallenblase"
+          ],
+          "connected": [
+            "leber"
+          ]
+        }
+      }
+    },
+    {
+      "id": "bauchspeicheldruese",
+      "name": "Bauchspeicheldrüse",
+      "levels": {
+        "mittel": {
+          "text": "Die Bauchspeicheldrüse stellt einen Saft her. Er zerlegt das Essen im Dünndarm.",
+          "meshes": [
+            "bauchspeicheldruese"
+          ],
+          "connected": [
+            "duenndarm"
+          ]
+        },
+        "genau": {
+          "text": "Die Bauchspeicheldrüse gibt Verdauungssaft in den Zwölffingerdarm ab. Sie stellt auch Insulin her. Insulin hilft, den Zucker im Blut zu regeln.",
+          "meshes": [
+            "bauchspeicheldruese"
+          ],
+          "connected": [
+            "zwoelffingerdarm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "zwoelffingerdarm",
+      "name": "Zwölffingerdarm",
+      "levels": {
+        "genau": {
+          "text": "Der Zwölffingerdarm ist der erste Abschnitt des Dünndarms. Hier kommen Gallensaft und Bauchspeichel zum Speisebrei. Er ist etwa so lang, wie zwölf Finger breit sind.",
+          "meshes": [
+            "zwoelffingerdarm"
+          ],
+          "connected": [
+            "magen",
+            "duenndarm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "duenndarm",
+      "name": "Dünndarm",
+      "levels": {
+        "einfach": {
+          "text": "Das ist der Dünndarm. Er ist sehr lang. Hier holt der Körper die Energie aus dem Essen.",
+          "meshes": [
+            "duenndarm",
+            "zwoelffingerdarm"
+          ],
+          "connected": [
+            "magen",
+            "dickdarm"
+          ]
+        },
+        "mittel": {
+          "text": "Der Dünndarm ist mehrere Meter lang. Hier gehen die Nährstoffe aus dem Essen ins Blut.",
+          "meshes": [
+            "duenndarm",
+            "zwoelffingerdarm"
+          ],
+          "connected": [
+            "magen",
+            "dickdarm"
+          ]
+        },
+        "genau": {
+          "text": "Der Dünndarm ist mehrere Meter lang. Innen hat er viele Falten und winzige Zotten. So ist die Fläche gross, und viele Nährstoffe können aufgenommen werden.",
+          "meshes": [
+            "duenndarm"
+          ],
+          "connected": [
+            "zwoelffingerdarm",
+            "blinddarm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "dickdarm",
+      "name": "Dickdarm",
+      "levels": {
+        "einfach": {
+          "text": "Das ist der Dickdarm. Hier wird der Rest fester.",
+          "meshes": [
+            "dickdarm",
+            "blinddarm"
+          ],
+          "connected": [
+            "duenndarm",
+            "enddarm"
+          ]
+        },
+        "mittel": {
+          "text": "Der Dickdarm nimmt dem Rest das Wasser. So wird er fest.",
+          "meshes": [
+            "dickdarm",
+            "blinddarm"
+          ],
+          "connected": [
+            "duenndarm",
+            "enddarm"
+          ]
+        },
+        "genau": {
+          "text": "Der Dickdarm liegt wie ein Rahmen um den Dünndarm. Er entzieht dem Rest Wasser und Salze. Viele nützliche Bakterien leben hier.",
+          "meshes": [
+            "dickdarm"
+          ],
+          "connected": [
+            "blinddarm",
+            "enddarm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "blinddarm",
+      "name": "Blinddarm",
+      "levels": {
+        "genau": {
+          "text": "Der Blinddarm ist der Anfang des Dickdarms. An ihm hängt der kleine Wurmfortsatz. Bei einer Blinddarmentzündung ist dieser Wurmfortsatz entzündet.",
+          "meshes": [
+            "blinddarm"
+          ],
+          "connected": [
+            "duenndarm",
+            "dickdarm"
+          ]
+        }
+      }
+    },
+    {
+      "id": "enddarm",
+      "name": "Enddarm",
+      "levels": {
+        "einfach": {
+          "text": "Das ist der Enddarm. Hier wartet der Rest, bis du aufs WC gehst.",
+          "meshes": [
+            "enddarm"
+          ],
+          "connected": [
+            "dickdarm"
+          ]
+        },
+        "mittel": {
+          "text": "Im Enddarm sammelt sich der Kot. Dann spürst du, dass du aufs WC musst.",
+          "meshes": [
+            "enddarm"
+          ],
+          "connected": [
+            "dickdarm",
+            "after"
+          ]
+        },
+        "genau": {
+          "text": "Der Enddarm ist der letzte Abschnitt des Darms. Er speichert den Kot kurze Zeit und meldet dem Gehirn, wenn er voll wird.",
+          "meshes": [
+            "enddarm"
+          ],
+          "connected": [
+            "dickdarm",
+            "after"
+          ]
+        }
+      }
+    },
+    {
+      "id": "after",
+      "name": "After",
+      "levels": {
+        "mittel": {
+          "text": "Der After ist der Ausgang des Darms. Ein Muskel hält ihn geschlossen.",
+          "meshes": [],
+          "connected": [
+            "enddarm"
+          ]
+        },
+        "genau": {
+          "text": "Der After ist der Ausgang des Darms. Zwei ringförmige Muskeln halten ihn geschlossen. Einen davon kannst du selbst steuern.",
+          "meshes": [],
+          "connected": [
+            "enddarm"
+          ]
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "kauen",
+      "title": "Kauen",
+      "part": {
+        "einfach": "mund",
+        "mittel": "mund",
+        "genau": "zaehne"
+      },
+      "from": "mund",
+      "to": "mund",
+      "text": {
+        "einfach": "Du kaust das Essen. Die Zähne machen es klein.",
+        "mittel": "Die Zähne zerkleinern das Essen. Der Speichel macht es weich und feucht.",
+        "genau": "Die Zähne zerkleinern das Essen. Der Speichel macht es gleitfähig. Er beginnt auch schon, Stärke in Zucker zu zerlegen, zum Beispiel beim Brot."
+      }
+    },
+    {
+      "id": "schlucken",
+      "title": "Schlucken",
+      "part": {
+        "einfach": "speiseroehre",
+        "mittel": "speiseroehre",
+        "genau": "speiseroehre"
+      },
+      "from": "mund",
+      "to": "magen",
+      "text": {
+        "einfach": "Du schluckst. Das Essen rutscht nach unten.",
+        "mittel": "Beim Schlucken kommt das Essen in die Speiseröhre. Muskeln schieben es in den Magen.",
+        "genau": "Beim Schlucken verschliesst ein Deckel die Luftröhre. So kommt das Essen in die Speiseröhre. Ihre Muskeln ziehen sich wellenförmig zusammen und schieben es in den Magen."
+      }
+    },
+    {
+      "id": "magen",
+      "title": "Im Magen",
+      "part": {
+        "einfach": "magen",
+        "mittel": "magen",
+        "genau": "magen"
+      },
+      "from": "magen",
+      "to": "duenndarm",
+      "text": {
+        "einfach": "Der Magen knetet das Essen. Es wird zu Brei.",
+        "mittel": "Der Magen knetet das Essen und mischt es mit Magensaft. So entsteht ein Brei.",
+        "genau": "Der Magen knetet das Essen und mischt es mit Magensaft. Die Säure darin tötet viele Keime ab. Der Magensaft beginnt auch, Eiweiss zu zerlegen. Das dauert meist einige Stunden."
+      }
+    },
+    {
+      "id": "duenndarm",
+      "title": "Im Dünndarm",
+      "part": {
+        "einfach": "duenndarm",
+        "mittel": "duenndarm",
+        "genau": "duenndarm"
+      },
+      "from": "duenndarm",
+      "to": "dickdarm",
+      "text": {
+        "einfach": "Der Brei kommt in den Dünndarm. Hier holt der Körper die Energie aus dem Essen.",
+        "mittel": "Im Dünndarm wird der Brei in winzige Teile zerlegt. Die Nährstoffe gehen ins Blut. Das Blut verteilt sie im ganzen Körper, dort wo sie gebraucht werden.",
+        "genau": "Im Dünndarm kommen Gallensaft und Bauchspeichel dazu. Sie helfen, Fett, Eiweiss und Stärke zu zerlegen. Die Nährstoffe gehen durch die Darmwand, die meisten direkt ins Blut."
+      }
+    },
+    {
+      "id": "dickdarm",
+      "title": "Im Dickdarm",
+      "part": {
+        "einfach": "dickdarm",
+        "mittel": "dickdarm",
+        "genau": "dickdarm"
+      },
+      "from": "dickdarm",
+      "to": "enddarm",
+      "text": {
+        "einfach": "Der Rest kommt in den Dickdarm. Dort wird alles fester.",
+        "mittel": "Im Dickdarm bleibt, was der Körper nicht verdauen kann. Der Dickdarm nimmt Wasser heraus. Der Rest wird fest.",
+        "genau": "Im Dickdarm wird dem Rest Wasser entzogen. Viele nützliche Bakterien leben hier. Sie bauen einen Teil der Nahrungsfasern ab."
+      }
+    },
+    {
+      "id": "ausscheiden",
+      "title": "Ausscheiden",
+      "part": {
+        "einfach": "enddarm",
+        "mittel": "enddarm",
+        "genau": "enddarm"
+      },
+      "from": "enddarm",
+      "to": "ende",
+      "text": {
+        "einfach": "Den Rest braucht der Körper nicht. Du gehst aufs WC.",
+        "mittel": "Der Rest sammelt sich im Enddarm. Dann spürst du, dass du aufs WC musst. Der Kot verlässt den Körper durch den After.",
+        "genau": "Der Kot sammelt sich im Enddarm. Wird die Darmwand gedehnt, spürst du, dass du aufs WC musst. Vom Essen bis zum Ausscheiden dauert es meist ein bis drei Tage."
+      }
+    }
+  ],
+  "ui": {
+    "start": "Stell dich vor die Person. Sie steht ganz ruhig und schaut dich an.",
+    "boden": "Ziele auf den Boden zwischen den Füssen und drücke.",
+    "kopf": "Ziele oben auf den Kopf und drücke.",
+    "schulter1": "Ziele auf eine Schulter und drücke.",
+    "schulter2": "Ziele jetzt auf die andere Schulter und drücke.",
+    "fein": "Passt es? Du kannst das Bild noch verschieben. Drücke dann auf «Passt».",
+    "punkt-falsch": "Das passt noch nicht ganz. Versuche es nochmals.",
+    "fertig": "Tippe auf ein Körperteil oder auf den Infoknopf.",
+    "verrutscht": "Das Bild ist verrutscht. Bitte passe es neu an."
+  }
+}

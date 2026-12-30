@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js",
+    "content": "node tools/build-content.mjs",
     "model": "node tools/build-model.mjs",
     "voice": "node tools/make-voice.mjs"
   },
