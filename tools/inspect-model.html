@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de"><meta charset="utf-8"><title>Modell prüfen</title>
+<style>body{margin:0;background:#1d2433}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+// Development page: the built GLB with the food path drawn through it. ?view=side&opacity=1
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+const q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(innerWidth, innerHeight); document.body.append(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#1d2433'); scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 3));
+const gltf = await new GLTFLoader().loadAsync('../assets/verdauung.glb');
+let h = 0; const opacity = Number(q.get('opacity') ?? .25);
+gltf.scene.traverse(m => { if (m.isMesh) m.material = new THREE.MeshStandardMaterial({ color: new THREE.Color().setHSL((h++ * .37) % 1, .6, .65), transparent: opacity < 1, opacity, depthWrite: opacity === 1 }); });
+scene.add(gltf.scene);
+const { points, marks } = await (await fetch('../assets/verdauung-path.json')).json();
+const n = points.length;
+const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(.0035), new THREE.MeshBasicMaterial(), n);
+points.forEach((p, i) => { balls.setMatrixAt(i, new THREE.Matrix4().setPosition(...p)); balls.setColorAt(i, new THREE.Color(Object.values(marks).includes(i) ? '#ff2222' : '#ffee00')); });
+scene.add(balls);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .01, 20);
+const target = new THREE.Vector3(0, 1.17, .08);
+cam.position.copy(target).add(q.get('view') === 'side' ? new THREE.Vector3(1.6, 0, 0) : new THREE.Vector3(0, 0, 1.6));
+const c = new OrbitControls(cam, renderer.domElement); c.target.copy(target); c.update();
+renderer.setAnimationLoop(() => renderer.render(scene, cam));
+</script></html>
