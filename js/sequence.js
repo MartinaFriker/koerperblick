@@ -1,5 +1,7 @@
 // The narrated process: each step lasts as long as its spoken text.
 
+const LEAST = 7; // seconds per step, so the food can be followed with the eyes
+
 export function createSequence(steps, level, voice) {
   let run = 0; // changes with every start and stop, so old runs end quietly
   let index = -1;
@@ -12,7 +14,7 @@ export function createSequence(steps, level, voice) {
     for (let i = 0; i < steps.length; i++) {
       index = i;
       listener(steps[i]);
-      const result = await voice.say(`schritt-${steps[i].id}-${level}`, steps[i].text[level]);
+      const result = await voice.say(`schritt-${steps[i].id}-${level}`, steps[i].text[level], { least: LEAST });
       if (mine !== run) return;
       if (result !== 'done') break;
     }

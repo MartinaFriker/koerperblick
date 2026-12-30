@@ -14,7 +14,8 @@ export function createVoice(ctx, load, { secondsPerWord, minimum } = {}) {
   };
 
   const voice = {
-    say(key, text) {
+    // least: shortest time in seconds this line should take, even if spoken faster.
+    say(key, text, { least = 0 } = {}) {
       voice.stop();
       if (ctx.state === 'suspended') ctx.resume();
       return new Promise(resolve => {
@@ -29,15 +30,19 @@ export function createVoice(ctx, load, { secondsPerWord, minimum } = {}) {
         Promise.resolve().then(() => load(key)).catch(() => null).then(buffer => {
           if (current !== c) return;
           if (buffer) {
-            c.length = buffer.duration;
+            c.length = Math.max(buffer.duration, least);
             c.begin = ctx.currentTime;
             c.source = ctx.createBufferSource();
             c.source.buffer = buffer;
             c.source.connect(ctx.destination);
-            c.source.onended = () => c.finish('done');
+            c.source.onended = () => {
+              c.left = c.length - buffer.duration;
+              c.source = null;
+              if (c.left > 0) startTimer(c); else c.finish('done');
+            };
             c.source.start();
           } else {
-            c.length = c.left = readingTime(text, secondsPerWord, minimum);
+            c.length = c.left = Math.max(least, readingTime(text, secondsPerWord, minimum));
             if (!c.paused) startTimer(c);
           }
         });

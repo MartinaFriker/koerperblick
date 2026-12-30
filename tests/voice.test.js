@@ -80,3 +80,21 @@ test('a new line after a pause is audible again', async () => {
   v.say('b', 'b');
   assert.equal(ctx.state, 'running');
 });
+test('a short line can be given more time, which pausing also holds', async () => {
+  const ctx = fakeContext(), v = createVoice(ctx, async () => ({ duration: 0.02 }));
+  let result = null;
+  v.say('a', 'a', { least: 0.1 }).then(r => { result = r; });
+  await tick();
+  ctx.currentTime = 0.02;
+  assert.ok(Math.abs(v.progress() - 0.2) < 0.01);
+  ctx.sources[0].onended();
+  await tick(20);
+  assert.equal(result, null);
+  assert.ok(v.progress() >= 0.2 && v.progress() < 1);
+  v.pause();
+  await tick(120);
+  assert.equal(result, null);
+  v.resume();
+  await tick(110);
+  assert.equal(result, 'done');
+});

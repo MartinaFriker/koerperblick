@@ -69,3 +69,9 @@ test('pause and resume; only while running', () => {
   seq.resume();
   assert.deepEqual([voice.paused, seq.paused], [0, false]);
 });
+test('every step gets at least seven seconds, so the food can be followed', () => {
+  let options;
+  const seq = createSequence(STEPS, 'einfach', { say: (k, t, o) => { options = o; return new Promise(() => {}); }, stop() {}, progress: () => 0 });
+  seq.start();
+  assert.equal(options.least, 7);
+});
