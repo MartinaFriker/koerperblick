@@ -29,9 +29,10 @@ const PARTS = {
   enddarm: [[2571], 2400],
 };
 
-// Source: millimetres, Z up, front is -Y. App: metres, Y up, front is +Z, floor at 0.
-const FLOOR = 78;
-const toApp = ([x, y, z]) => [x / 1000, (z + FLOOR) / 1000, -y / 1000];
+// Source: millimetres, Z up, front is -Y. App: metres, Y up, front is +Z, floor at 0,
+// z = 0 is the middle of the body (the source has it behind the back).
+const FLOOR = 78, DEPTH = 0.09;
+const toApp = ([x, y, z]) => [x / 1000, (z + FLOOR) / 1000, -y / 1000 - DEPTH];
 
 const sub = (a, b) => a.map((v, k) => v - b[k]);
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -105,9 +106,9 @@ function simplify({ points, tris }, maxTriangles) {
   };
 }
 
-function writeGlb(meshes, url) {
+function writeGlb(meshes, url, credit) {
   const gltf = {
-    asset: { version: '2.0', generator: 'koerperblick build-model', copyright:
+    asset: { version: '2.0', generator: 'koerperblick build-model', copyright: credit ??
       'BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International (simplified, merged, converted)' },
     scene: 0, scenes: [{ nodes: [] }], nodes: [], meshes: [], accessors: [], bufferViews: [], buffers: [],
   };
@@ -194,7 +195,7 @@ function resample(points, step) {
   return out;
 }
 
-const STOMACH = [[0.035, 1.205, 0.115], [0.062, 1.195, 0.125], [0.072, 1.175, 0.135], [0.055, 1.155, 0.15], [0.025, 1.145, 0.16], [0, 1.148, 0.155]];
+const STOMACH = [[0.035, 1.205, 0.025], [0.062, 1.195, 0.035], [0.072, 1.175, 0.045], [0.055, 1.155, 0.06], [0.025, 1.145, 0.07], [0, 1.148, 0.065]];
 
 function foodPath(mesh) {
   const chain = [2563, 2564, 2573, ...BOWEL, 2599, 2566, 2572, 2567, 2571];
@@ -207,7 +208,7 @@ function foodPath(mesh) {
   // duodenum: use its real exit (right end) and a hand-made way through it.
   const right = Math.min(...mesh(2564).points.map(p => p[0]));
   joints[2] = mean(mesh(2564).points.filter(p => p[0] < right + 0.006));
-  const sections = { mund: [[0, 1.55, 0.166], [0, 1.552, 0.15], [0, 1.545, 0.128], throat] };
+  const sections = { mund: [[0, 1.55, 0.076], [0, 1.552, 0.06], [0, 1.545, 0.038], throat] };
   const startsAt = { 2563: 'mund', 2564: 'magen', 2573: 'duenndarm', 2599: 'dickdarm', 2571: 'enddarm' };
   let current = 'mund';
   chain.forEach((id, i) => {
@@ -228,6 +229,78 @@ function foodPath(mesh) {
   return { points: points.map(p => p.map(v => Math.round(v * 1e4) / 1e4)), marks };
 }
 
+// --- the neutral figure -------------------------------------------------------------
+// Own design from soft basic shapes: no face, no sexual features. Described as
+// a distance function (negative inside) and turned into one smooth surface.
+const TRUNK = [ // height, half width, half depth, middle in depth
+  [0.79, 0.15, 0.1, -0.005], [0.88, 0.165, 0.112, -0.005], [1.0, 0.156, 0.113, 0.012], [1.12, 0.154, 0.116, 0.015],
+  [1.24, 0.165, 0.12, 0.008], [1.36, 0.172, 0.108, -0.005], [1.43, 0.13, 0.08, -0.018], [1.47, 0.065, 0.06, -0.018], [1.54, 0.055, 0.055, -0.008]];
+
+function figure([x, y, z]) {
+  x = Math.abs(x);
+  const ellipsoid = (c, r) => {
+    const k = Math.hypot((x - c[0]) / r[0], (y - c[1]) / r[1], (z - c[2]) / r[2]);
+    return (k - 1) * Math.min(...r);
+  };
+  const limb = (a, b, ra, rb) => {
+    const ab = sub(b, a), ap = sub([x, y, z], a);
+    const t = Math.min(1, Math.max(0, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2)));
+    return dist([x, y, z], a.map((v, k) => v + ab[k] * t)) - (ra + (rb - ra) * t);
+  };
+  const join = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - (h * h * k) / 4; };
+  const yy = Math.min(TRUNK.at(-1)[0], Math.max(TRUNK[0][0], y));
+  const i = Math.max(1, TRUNK.findIndex(s => s[0] >= yy));
+  let t = (yy - TRUNK[i - 1][0]) / (TRUNK[i][0] - TRUNK[i - 1][0]);
+  t = t * t * (3 - 2 * t);
+  const [, a, b, c] = TRUNK[i].map((v, k) => TRUNK[i - 1][k] + (v - TRUNK[i - 1][k]) * t);
+  const round = (Math.hypot(x / a, (z - c) / b) - 1) * Math.min(a, b);
+  const trunk = Math.max(round, y - TRUNK.at(-1)[0], TRUNK[0][0] - y);
+  const arm = join(join(limb([0.178, 1.385, -0.01], [0.232, 1.13, -0.01], 0.052, 0.04), limb([0.232, 1.13, -0.01], [0.272, 0.88, 0.02], 0.04, 0.028), 0.02),
+    ellipsoid([0.284, 0.8, 0.03], [0.024, 0.075, 0.04]), 0.03);
+  const leg = join(join(limb([0.088, 0.84, -0.005], [0.09, 0.48, 0], 0.08, 0.056), limb([0.09, 0.48, 0], [0.092, 0.09, -0.02], 0.056, 0.038), 0.03),
+    ellipsoid([0.095, 0.04, 0.025], [0.044, 0.04, 0.115]), 0.04);
+  let d = join(trunk, ellipsoid([0, 1.601, 0.005], [0.077, 0.118, 0.096]), 0.05);
+  d = join(d, arm, 0.045);
+  return join(d, leg, 0.05);
+}
+
+// Surface nets: one point per crossed cell, joined to squares.
+function surface(f, min, max, step) {
+  const n = min.map((v, k) => Math.ceil((max[k] - v) / step) + 1);
+  const at = (i, j, k) => i + n[0] * (j + n[1] * k);
+  const value = new Float32Array(n[0] * n[1] * n[2]);
+  const pos = (i, j, k) => [min[0] + i * step, min[1] + j * step, min[2] + k * step];
+  for (let k = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i++) value[at(i, j, k)] = f(pos(i, j, k));
+  const points = [], tris = [], cell = new Map();
+  const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(c => [c & 1, (c >> 1) & 1, c >> 2]);
+  for (let k = 0; k < n[2] - 1; k++) for (let j = 0; j < n[1] - 1; j++) for (let i = 0; i < n[0] - 1; i++) {
+    const v = corners.map(([a, b, c]) => value[at(i + a, j + b, k + c)]);
+    if (v.every(q => q < 0) || v.every(q => q >= 0)) continue;
+    const cut = [];
+    for (let a = 0; a < 8; a++) for (const bit of [1, 2, 4]) {
+      const b = a | bit;
+      if (a === b || (v[a] < 0) === (v[b] < 0)) continue;
+      const t = v[a] / (v[a] - v[b]);
+      const pa = pos(i + corners[a][0], j + corners[a][1], k + corners[a][2]), pb = pos(i + corners[b][0], j + corners[b][1], k + corners[b][2]);
+      cut.push(pa.map((q, d) => q + (pb[d] - q) * t));
+    }
+    cell.set(at(i, j, k), points.length);
+    points.push(mean(cut));
+  }
+  const stride = [1, n[0], n[0] * n[1]];
+  for (let k = 1; k < n[2] - 1; k++) for (let j = 1; j < n[1] - 1; j++) for (let i = 1; i < n[0] - 1; i++) {
+    const here = at(i, j, k), inside = value[here] < 0;
+    for (let d = 0; d < 3; d++) {
+      if (inside === value[here + stride[d]] < 0) continue;
+      const u = stride[(d + 1) % 3], w = stride[(d + 2) % 3];
+      const q = [here - u - w, here - w, here, here - u].map(c => cell.get(c));
+      if (!inside) q.reverse();
+      tris.push([q[0], q[1], q[2]], [q[0], q[2], q[3]]);
+    }
+  }
+  return { points, tris };
+}
+
 await MeshoptSimplifier.ready;
 if (new Set(BOWEL).size !== 54) throw new Error('bowel pieces: ' + new Set(BOWEL).size);
 const cache = new Map();
@@ -246,3 +319,4 @@ writeGlb(out, new URL('verdauung.glb', ASSETS));
 const path = foodPath(mesh);
 writeFileSync(new URL('verdauung-path.json', ASSETS), JSON.stringify(path) + '\n');
 console.log('path', path.points.length, 'points', path.marks);
+writeGlb({ figur: simplify(surface(figure, [-0.36, -0.03, -0.2], [0.36, 1.76, 0.2], 0.01), 14000) }, new URL('figur.glb', ASSETS), 'Körperblick');
