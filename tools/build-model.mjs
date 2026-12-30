@@ -2,6 +2,7 @@
 // BodyParts3D meshes in tools/source (see README, "3D model").
 import { readFileSync, writeFileSync } from 'node:fs';
 import { MeshoptSimplifier } from 'meshoptimizer';
+import { figureAt } from './figure.mjs';
 
 const SOURCE = new URL('source/', import.meta.url);
 const ASSETS = new URL('../assets/', import.meta.url);
@@ -229,41 +230,6 @@ function foodPath(mesh) {
   return { points: points.map(p => p.map(v => Math.round(v * 1e4) / 1e4)), marks };
 }
 
-// --- the neutral figure -------------------------------------------------------------
-// Own design from soft basic shapes: no face, no sexual features. Described as
-// a distance function (negative inside) and turned into one smooth surface.
-const TRUNK = [ // height, half width, half depth, middle in depth
-  [0.79, 0.15, 0.1, -0.005], [0.88, 0.165, 0.112, -0.005], [1.0, 0.156, 0.113, 0.012], [1.12, 0.154, 0.116, 0.015],
-  [1.24, 0.165, 0.12, 0.008], [1.36, 0.172, 0.108, -0.005], [1.43, 0.13, 0.08, -0.018], [1.47, 0.065, 0.06, -0.018], [1.54, 0.055, 0.055, -0.008]];
-
-function figure([x, y, z]) {
-  x = Math.abs(x);
-  const ellipsoid = (c, r) => {
-    const k = Math.hypot((x - c[0]) / r[0], (y - c[1]) / r[1], (z - c[2]) / r[2]);
-    return (k - 1) * Math.min(...r);
-  };
-  const limb = (a, b, ra, rb) => {
-    const ab = sub(b, a), ap = sub([x, y, z], a);
-    const t = Math.min(1, Math.max(0, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / (ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2)));
-    return dist([x, y, z], a.map((v, k) => v + ab[k] * t)) - (ra + (rb - ra) * t);
-  };
-  const join = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - (h * h * k) / 4; };
-  const yy = Math.min(TRUNK.at(-1)[0], Math.max(TRUNK[0][0], y));
-  const i = Math.max(1, TRUNK.findIndex(s => s[0] >= yy));
-  let t = (yy - TRUNK[i - 1][0]) / (TRUNK[i][0] - TRUNK[i - 1][0]);
-  t = t * t * (3 - 2 * t);
-  const [, a, b, c] = TRUNK[i].map((v, k) => TRUNK[i - 1][k] + (v - TRUNK[i - 1][k]) * t);
-  const round = (Math.hypot(x / a, (z - c) / b) - 1) * Math.min(a, b);
-  const trunk = Math.max(round, y - TRUNK.at(-1)[0], TRUNK[0][0] - y);
-  const arm = join(join(limb([0.178, 1.385, -0.01], [0.232, 1.13, -0.01], 0.052, 0.04), limb([0.232, 1.13, -0.01], [0.272, 0.88, 0.02], 0.04, 0.028), 0.02),
-    ellipsoid([0.284, 0.8, 0.03], [0.024, 0.075, 0.04]), 0.03);
-  const leg = join(join(limb([0.088, 0.84, -0.005], [0.09, 0.48, 0], 0.08, 0.056), limb([0.09, 0.48, 0], [0.092, 0.09, -0.02], 0.056, 0.038), 0.03),
-    ellipsoid([0.095, 0.04, 0.025], [0.044, 0.04, 0.115]), 0.04);
-  let d = join(trunk, ellipsoid([0, 1.601, 0.005], [0.077, 0.118, 0.096]), 0.05);
-  d = join(d, arm, 0.045);
-  return join(d, leg, 0.05);
-}
-
 // Surface nets: one point per crossed cell, joined to squares.
 function surface(f, min, max, step) {
   const n = min.map((v, k) => Math.ceil((max[k] - v) / step) + 1);
@@ -302,6 +268,9 @@ function surface(f, min, max, step) {
 }
 
 await MeshoptSimplifier.ready;
+// The figure needs no source files: "npm run figure" builds only this one.
+writeGlb({ figur: simplify(surface(figureAt, [-0.36, -0.03, -0.2], [0.36, 1.76, 0.2], 0.004), 24000) }, new URL('figur.glb', ASSETS), 'Körperblick');
+if (process.argv.includes('--figure')) process.exit();
 if (new Set(BOWEL).size !== 54) throw new Error('bowel pieces: ' + new Set(BOWEL).size);
 const cache = new Map();
 const mesh = id => cache.get(id) ?? cache.set(id, readObj(id)).get(id);
@@ -319,4 +288,3 @@ writeGlb(out, new URL('verdauung.glb', ASSETS));
 const path = foodPath(mesh);
 writeFileSync(new URL('verdauung-path.json', ASSETS), JSON.stringify(path) + '\n');
 console.log('path', path.points.length, 'points', path.marks);
-writeGlb({ figur: simplify(surface(figure, [-0.36, -0.03, -0.2], [0.36, 1.76, 0.2], 0.01), 14000) }, new URL('figur.glb', ASSETS), 'Körperblick');

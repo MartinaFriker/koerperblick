@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { figureAt } from '../tools/figure.mjs';
 
 function positions(file, name) {
   const b = readFileSync(new URL(`../assets/${file}`, import.meta.url));
@@ -16,6 +17,37 @@ test('the figure stands on the floor, is as tall as the model and symmetric', ()
   const [lo, hi] = range(1), [left, right] = range(0);
   assert.ok(Math.abs(lo) < 0.015 && Math.abs(hi - 1.719) < 0.015, `${lo} ${hi}`);
   assert.ok(Math.abs(left + right) < 0.01);
+});
+
+// Half width (left-right) of the surface near the middle, at a height.
+const halfWidth = (p, y) => Math.max(...p.filter(v => Math.abs(v[1] - y) < 0.006 && Math.abs(v[0]) < 0.12).map(v => Math.abs(v[0])));
+
+test('the neck is clearly narrower than the head, and the throat still fits in', () => {
+  const p = positions('figur.glb', 'figur');
+  const head = Math.max(...[1.58, 1.6, 1.62, 1.64].map(y => halfWidth(p, y)));
+  const neck = Math.min(...[1.47, 1.48, 1.49, 1.5].map(y => halfWidth(p, y)));
+  assert.ok(neck < head * 0.75, `neck ${neck}, head ${head}`);
+  for (const name of ['speiseroehre', 'zunge', 'zaehne', 'speicheldruesen']) {
+    for (const v of positions('verdauung.glb', name)) if (v[1] > 1.4) assert.ok(figureAt(v) < 0, `${name} ${v}`);
+  }
+});
+
+test('the hands have separate fingers and stay in the picture', () => {
+  const p = positions('figur.glb', 'figur').filter(v => v[0] > 0.2 && v[1] > 0.6);
+  assert.ok(Math.min(...p.filter(v => v[1] < 0.9).map(v => v[1])) > 0.715);
+  // Cut through the hand at the middle of the fingers: count separate pieces.
+  const inside = [];
+  for (let x = 0.2; x < 0.36; x += 0.002) for (let z = -0.08; z < 0.12; z += 0.002) if (figureAt([x, 0.775, z]) < 0) inside.push([x, z]);
+  let pieces = 0;
+  while (inside.length) {
+    pieces++;
+    const open = [inside.pop()];
+    while (open.length) {
+      const q = open.pop();
+      for (let i = inside.length - 1; i >= 0; i--) if (Math.hypot(inside[i][0] - q[0], inside[i][1] - q[1]) < 0.0029) open.push(...inside.splice(i, 1));
+    }
+  }
+  assert.ok(pieces >= 4 && pieces <= 5, `${pieces} fingers`);
 });
 
 test('the trunk organs fit inside the figure', () => {
