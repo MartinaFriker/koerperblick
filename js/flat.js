@@ -6,7 +6,7 @@ import { createController } from './controller.js';
 import { defaultFit } from './fit.js';
 import { addLights } from './scene.js';
 
-const TOP = 1.76, BOTTOM = 0.72, WIDTH = 1.3; // the part of the body that must be visible, metres
+const TOP = 1.76, BOTTOM = 0.72, WIDTH = 1.5; // the part of the body that must be visible, metres
 
 export function startFlat({ settings, assets, voice, stage }) {
   return new Promise(resolve => {
@@ -47,7 +47,7 @@ export function startFlat({ settings, assets, voice, stage }) {
       distance = Math.max((TOP - BOTTOM) / free / slope, WIDTH / (slope * camera.aspect));
       const span = distance * slope;
       camera.position.set(0, TOP + 0.02 - span / 2, distance);
-      if (span > (TOP - BOTTOM) / free) camera.position.y = (TOP + BOTTOM) / 2 - 0.05 * span;
+      if (span > (TOP - BOTTOM) / free) camera.position.y = (TOP + BOTTOM) / 2 - 0.12 * span;
       camera.lookAt(0, camera.position.y, 0);
     }
     resize();

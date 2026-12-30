@@ -90,7 +90,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
   const base = shapes[0].base;
   const inside = new Float32Array(base.length / 3).map((_, i) => {
     const x = Math.abs(base[i * 3]), y = base[i * 3 + 1];
-    return THREE.MathUtils.smoothstep(y, 0.74, 0.84) * (1 - THREE.MathUtils.smoothstep(x, 0.165, 0.2));
+    return THREE.MathUtils.smoothstep(y, 0.72, 0.95) * (1 - THREE.MathUtils.smoothstep(x, 0.11, 0.19));
   });
   figureGeometry.setAttribute('inside', new THREE.BufferAttribute(inside, 1));
   const figureMesh = new THREE.Mesh(figureGeometry, keep(figureMaterial(look)));
