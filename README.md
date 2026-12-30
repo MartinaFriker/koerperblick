@@ -2,7 +2,7 @@
 
 A web app for the Meta Quest 3 (WebXR, runs in the Quest browser): the inside of the body appears on a real person standing in front of the viewer. First topic: digestion. It also runs on a computer, tablet or phone with a neutral figure. App texts are in High German with Swiss spelling.
 
-Design: `docs/superpowers/specs/2026-12-30-koerperblick-design.md`. Not published yet.
+Design: `docs/superpowers/specs/2026-12-30-koerperblick-design.md`. Live: https://martinafriker.github.io/koerperblick/ (test version without recorded voice).
 
 ## Using it
 
