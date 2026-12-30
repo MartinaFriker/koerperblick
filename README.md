@@ -27,9 +27,9 @@ One file per line: `assets/voice/<folder>/<key>.m4a`. `npm run voice` creates a 
 
 ## 3D model
 
-Organs: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Simplified, merged, moved and coloured. The figure, the stomach lining, the bowel exit and the piece between throat and gullet are our own.
+Organs: BodyParts3D, © The Database Center for Life Science licensed under CC Attribution 4.0 International. Simplified, merged, moved and coloured. The figure, the stomach lining, the bowel exit, the piece between throat and gullet and the (strongly simplified) blood lines are our own.
 
-To rebuild: put the needed `FJ*.obj` files (listed in `tools/build-model.mjs`) from [isa_BP3D_4.0_obj_99.zip](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) in `tools/source/`, then `npm install` and `npm run model`. Check with `tools/inspect-model.html`.
+To rebuild: put the needed `FJ*.obj` files (listed in `tools/build-model.mjs`) from [isa_BP3D_4.0_obj_99.zip](https://dbarchive.biosciencedbc.jp/en/bodyparts3d/download.html) in `tools/source/`, then `npm install` and `npm run model`. Check with `tools/inspect-model.html`. The figure (`tools/figure.mjs`) needs no source files: `npm run figure`.
 
 ## Development
 

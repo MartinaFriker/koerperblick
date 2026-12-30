@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { warpPoint, MODEL } from './fit.js';
 import { layoutLabels, labelCentre } from './labels.js';
 import { foodAt, grainLook } from './food.js';
+import { createBloodView } from './blood-view.js';
 import { smoothDirections } from './smooth.js';
 import { partsFor } from './content.js';
 
@@ -171,6 +172,9 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     return m;
   };
   const food = makeDots(GRAINS, 0.95), sparks = makeDots(SPARKS, 0.85);
+  const blood = createBloodView({ path, grain, onPerson: look === 'fenster' });
+  group.add(...blood.objects);
+  let spread = 0; // how far the nutrients have come through the body, 0 to 1
   const jitter = Array.from({ length: SPARKS }, (_, i) => new THREE.Vector3(Math.sin(i * 12.9), Math.sin(i * 78.2 + 1), Math.sin(i * 37.7 + 2)).normalize());
 
   // --- labels ---
@@ -229,6 +233,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
       ring.userData.home = new THREE.Vector3(end.getX(low), end.getY(low) + 0.004, end.getZ(low));
     }
     for (const { geometry } of shapes) { geometry.computeBoundingSphere(); geometry.computeBoundingBox(); }
+    blood.stretch(p => warpPoint(fit, p));
     warpedPath = { marks: path.marks, points: path.points.map(p => warpPoint(fit, p)) };
     for (const p of parts) {
       const box = new THREE.Box3();
@@ -354,6 +359,17 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     sparks.instanceColor.needsUpdate = true;
   }
 
+  // Nutrients go from the small bowel into the blood and spread through the body.
+  // They fade while the rest is in the large bowel. Without the journey they
+  // show while the small bowel is open.
+  function moveNutrients(dt) {
+    const small = 'duenndarm', looking = !step && (opened === small || ALONG[small].includes(opened));
+    if (step?.id === small) spread = Math.min(1, stepTime / 0.8);
+    else if (looking) spread = Math.min(1, spread + dt / 9);
+    const goal = step?.id === small || looking ? 1 : step?.id === 'dickdarm' && stepTime < 0.45 ? 0.8 : 0;
+    blood.update({ dt, time, spread, goal, pivot, scale: scaledGroup.has(small) ? scale : 1 });
+  }
+
   return {
     group,
     setFit(next) {
@@ -380,7 +396,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     },
     setStep(next) { step = next; stepTime = 0; if (next) turnCut = true; },
     // Cut a hollow part open towards the viewer, or close it (null).
-    setOpen(id) { if (id !== opened) { opened = id; turnCut = !!id; } },
+    setOpen(id) { if (id !== opened) { opened = id; turnCut = !!id; if (id && !step) spread = 0; } },
     // What was eaten: gives the pieces their colours.
     setFood(id) { meal = id; },
     // Where food goes in, in room coordinates.
@@ -438,11 +454,13 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
         }
       }
       moveFood(step, stepTime);
+      moveNutrients(dt);
       placeLabels(eye);
     },
     dispose() {
       group.removeFromParent();
       for (const d of disposables) d.dispose();
+      blood.dispose();
       food.dispose();
       sparks.dispose();
     },
