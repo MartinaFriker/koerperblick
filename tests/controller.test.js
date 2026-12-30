@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createController } from '../js/controller.js';
+
+const theme = JSON.parse(readFileSync(new URL('../content/verdauung.json', import.meta.url), 'utf8'));
+const tick = () => new Promise(r => setTimeout(r));
+function setup(level = 'einfach') {
+  const said = [], view = { log: [], select(id) { this.selected = id; }, setZoom(z) { this.zoom = z; }, setStep(s) { this.step = s?.id ?? null; } };
+  let end = null;
+  const voice = {
+    say(key, text) { voice.stop(); said.push(key); voice.text = text; return new Promise(r => { end = r; }); },
+    stop() { const e = end; end = null; e?.('stopped'); }, pause() { voice.held = true; }, resume() { voice.held = false; }, progress: () => 0,
+  };
+  let state;
+  const c = createController({ view, voice, theme, level, onChange: s => { state = s; } });
+  return { c, said, view, voice, state: () => state, finish: async () => { const e = end; end = null; e?.('done'); await tick(); } };
+}
+
+test('tapping a part selects it, shows and says its name', () => {
+  const { c, said, view, state } = setup();
+  c.tap('magen');
+  assert.deepEqual([said, view.selected, state().name], [['name-magen'], 'magen', 'Magen']);
+});
+test('tapping next to everything clears the selection silently', () => {
+  const { c, said, view, state } = setup();
+  c.tap('magen');
+  c.tap(null);
+  assert.deepEqual([said.length, view.selected, state().name], [1, null, null]);
+});
+test('info explains the selected part, with the text shown while it is spoken', async () => {
+  const { c, said, state, finish } = setup('mittel');
+  c.tap('leber');
+  c.info();
+  assert.equal(said.at(-1), 'teil-leber-mittel');
+  assert.match(state().caption, /Gallensaft/);
+  await finish();
+  assert.match(state().caption, /Gallensaft/, 'stays readable afterwards');
+});
+test('info without a selection tells the whole process', async () => {
+  const { c, said, view, state, finish } = setup();
+  c.info();
+  assert.deepEqual([said.at(-1), view.step, state().running], ['schritt-kauen-einfach', 'kauen', true]);
+  await finish();
+  assert.equal(view.step, 'schlucken');
+});
+test('zooming, then back: first real size, then no selection', () => {
+  const { c, view } = setup();
+  c.tap('magen');
+  c.zoomBy(2);
+  assert.equal(view.zoom.scale, 2);
+  c.back();
+  assert.deepEqual([view.zoom.scale, view.selected], [1, 'magen']);
+  c.back();
+  assert.equal(view.selected, null);
+});
+test('starting the process or leaving never keeps anything enlarged', () => {
+  const { c, view } = setup();
+  c.tap('magen');
+  c.zoomBy(3);
+  c.process();
+  assert.deepEqual([view.zoom.scale, view.selected, view.step], [1, null, 'kauen']);
+  c.tap('magen');
+  c.zoomBy(3);
+  c.close();
+  assert.deepEqual([view.zoom.scale, view.selected, view.step], [1, null, null]);
+});
+test('tapping a part during the process ends the process', async () => {
+  const { c, said, view, state } = setup();
+  c.process();
+  c.tap('magen');
+  await tick();
+  assert.deepEqual([view.step, state().running, said.at(-1), state().name], [null, false, 'name-magen', 'Magen']);
+});
+test('pause and again', async () => {
+  const { c, said, voice, state } = setup();
+  c.process();
+  c.togglePause();
+  assert.deepEqual([voice.held, state().paused], [true, true]);
+  c.togglePause();
+  assert.deepEqual([voice.held, state().paused], [false, false]);
+  c.togglePause();
+  c.again();
+  await tick();
+  assert.deepEqual([said.filter(k => k === 'schritt-kauen-einfach').length, state().paused, state().running], [2, false, true]);
+  c.tap('magen');
+  c.info();
+  c.again();
+  assert.equal(said.filter(k => k === 'teil-magen-einfach').length, 2);
+});
+test('again after deselecting an explained part does not fail', () => {
+  const { c, said } = setup();
+  c.tap('magen');
+  c.info();
+  c.tap(null);
+  c.again();
+  assert.equal(said.at(-1), 'schritt-kauen-einfach');
+});
+test('pause only works while something is spoken', async () => {
+  const { c, state, finish } = setup();
+  c.togglePause();
+  assert.equal(state()?.paused ?? false, false);
+  c.tap('magen');
+  c.info();
+  assert.equal(state().speaking, true);
+  await finish();
+  assert.equal(state().speaking, false);
+  c.togglePause();
+  assert.equal(state().paused, false);
+});

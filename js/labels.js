@@ -1,0 +1,15 @@
+// Where the labels go: two columns beside the body, no overlaps. Pure maths.
+// anchors: [{ id, x, y }] with x to the right as seen by the viewer.
+export function layoutLabels(anchors, height) {
+  const byX = [...anchors].sort((a, b) => a.x - b.x || a.y - b.y);
+  const half = Math.floor(byX.length / 2);
+  const columns = [[-1, byX.slice(0, half)], [1, byX.slice(half)]];
+  return columns.flatMap(([side, list]) => {
+    const column = list.sort((a, b) => a.y - b.y).map(a => ({ id: a.id, side, y: a.y }));
+    // Push apart upwards, then shift the column back to where its parts are.
+    for (let i = 1; i < column.length; i++) column[i].y = Math.max(column[i].y, column[i - 1].y + height);
+    const shift = column.reduce((s, c, i) => s + c.y - list[i].y, 0) / (column.length || 1);
+    for (const c of column) c.y -= shift;
+    return column;
+  });
+}
