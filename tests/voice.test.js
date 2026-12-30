@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createVoice, readingTime } from '../js/audio.js';
+import { createVoice, readingTime, germanVoice } from '../js/audio.js';
 
 const tick = (ms = 0) => new Promise(r => setTimeout(r, ms));
 // Small stand-in for an AudioContext: sources end only when the test says so.
@@ -97,4 +97,73 @@ test('a short line can be given more time, which pausing also holds', async () =
   v.resume();
   await tick(110);
   assert.equal(result, 'done');
+});
+
+// Stand-in for the voice built into the device.
+function fakeDevice(ready = true) {
+  const d = { log: [], ready, speak(text, done) { d.log.push(text); d.done = done; }, stop() { d.log.push('stop'); }, pause() { d.log.push('pause'); }, resume() { d.log.push('resume'); } };
+  return d;
+}
+const none = async () => null;
+const quick = { secondsPerWord: 0.02, minimum: 0.05 };
+
+test('without a recording the device speaks; the line ends when it has finished', async () => {
+  const device = fakeDevice(), v = createVoice(fakeContext(), none, { ...quick, device });
+  let result = null;
+  v.say('a', 'Magen').then(r => { result = r; });
+  await tick(120);
+  assert.deepEqual([device.log, result], [['Magen'], null], 'waits although the reading time is over');
+  device.done(true);
+  await tick(5);
+  assert.equal(result, 'done');
+});
+test('speech that ends early still gives the line its shortest time', async () => {
+  const device = fakeDevice(), v = createVoice(fakeContext(), none, { ...quick, device });
+  let result = null;
+  v.say('a', 'Magen', { least: 0.1 }).then(r => { result = r; });
+  await tick(20);
+  device.done(true);
+  await tick(20);
+  assert.equal(result, null);
+  await tick(90);
+  assert.equal(result, 'done');
+});
+test('if the device cannot speak, the reading time counts', async () => {
+  const device = fakeDevice(), v = createVoice(fakeContext(), none, { ...quick, device });
+  let result = null;
+  v.say('a', 'Magen').then(r => { result = r; });
+  await tick(5);
+  device.done(false);
+  await tick(5);
+  assert.equal(result, null);
+  await tick(70);
+  assert.equal(result, 'done');
+});
+test('a recording is preferred; stop, pause and resume reach the device', async () => {
+  const device = fakeDevice();
+  const a = createVoice(fakeContext(), loads, { device });
+  a.say('a', 'Magen');
+  await tick();
+  assert.deepEqual(device.log, []);
+  const v = createVoice(fakeContext(), none, { ...quick, device });
+  const p = v.say('a', 'Magen');
+  await tick();
+  v.pause();
+  v.resume();
+  const old = device.done;
+  v.stop();
+  assert.equal(await p, 'stopped');
+  assert.deepEqual(device.log, ['Magen', 'pause', 'resume', 'stop']);
+  let next = null;
+  v.say('b', 'Leber').then(r => { next = r; });
+  await tick();
+  old(true); // late news of the stopped line
+  await tick(5);
+  assert.equal(next, null);
+});
+test('only a German voice that works on the device itself is used', () => {
+  const V = (name, lang, localService = true) => ({ name, lang, localService });
+  assert.equal(germanVoice([V('Sam', 'en-US'), V('Netz', 'de-DE', false)]), null);
+  assert.equal(germanVoice([V('Anna', 'de-DE'), V('Schweiz', 'de_CH')]).name, 'Schweiz');
+  assert.equal(germanVoice([V('Sam', 'en-US'), V('Anna', 'de-DE')]).name, 'Anna');
 });

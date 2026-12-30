@@ -4,6 +4,7 @@
     {
       "id": "mund",
       "name": "Mund",
+      "hollow": false,
       "levels": {
         "einfach": {
           "text": "Das ist der Mund. Hier kaust du das Essen.",
@@ -30,6 +31,7 @@
     {
       "id": "zaehne",
       "name": "Zähne",
+      "hollow": false,
       "levels": {
         "genau": {
           "text": "Die Schneidezähne beissen ab. Die Backenzähne zermahlen das Essen. Je kleiner die Stücke sind, desto leichter lassen sie sich verdauen.",
@@ -45,6 +47,7 @@
     {
       "id": "zunge",
       "name": "Zunge",
+      "hollow": false,
       "levels": {
         "genau": {
           "text": "Die Zunge ist ein Muskel. Sie bewegt das Essen im Mund und schiebt es zum Schlucken nach hinten. Mit ihr schmeckst du auch.",
@@ -61,6 +64,7 @@
     {
       "id": "speicheldruesen",
       "name": "Speicheldrüsen",
+      "hollow": false,
       "levels": {
         "genau": {
           "text": "Die Speicheldrüsen stellen Speichel her, meist etwa einen Liter am Tag. Er macht das Essen feucht und beginnt, Stärke zu zerlegen.",
@@ -76,6 +80,7 @@
     {
       "id": "speiseroehre",
       "name": "Speiseröhre",
+      "hollow": true,
       "levels": {
         "einfach": {
           "text": "Das ist die Speiseröhre. Durch sie rutscht das Essen in den Magen.",
@@ -112,6 +117,7 @@
     {
       "id": "magen",
       "name": "Magen",
+      "hollow": true,
       "levels": {
         "einfach": {
           "text": "Das ist der Magen. Er knetet das Essen zu Brei.",
@@ -148,6 +154,7 @@
     {
       "id": "magenschleimhaut",
       "name": "Magenschleimhaut",
+      "hollow": false,
       "levels": {
         "genau": {
           "text": "Die Magenschleimhaut kleidet den Magen innen aus. Sie stellt den sauren Magensaft her. Eine Schleimschicht schützt den Magen vor der eigenen Säure.",
@@ -161,6 +168,7 @@
     {
       "id": "leber",
       "name": "Leber",
+      "hollow": false,
       "levels": {
         "mittel": {
           "text": "Die Leber stellt Gallensaft her. Er hilft bei der Verdauung von Fett. Die Leber entfernt auch schädliche Stoffe aus dem Blut.",
@@ -185,6 +193,7 @@
     {
       "id": "gallenblase",
       "name": "Gallenblase",
+      "hollow": false,
       "levels": {
         "mittel": {
           "text": "Die Gallenblase ist ein kleiner Beutel. Sie speichert den Gallensaft aus der Leber.",
@@ -209,6 +218,7 @@
     {
       "id": "bauchspeicheldruese",
       "name": "Bauchspeicheldrüse",
+      "hollow": false,
       "levels": {
         "mittel": {
           "text": "Die Bauchspeicheldrüse stellt einen Saft her. Er zerlegt das Essen im Dünndarm.",
@@ -233,6 +243,7 @@
     {
       "id": "zwoelffingerdarm",
       "name": "Zwölffingerdarm",
+      "hollow": true,
       "levels": {
         "genau": {
           "text": "Der Zwölffingerdarm ist der erste Abschnitt des Dünndarms. Hier kommen Gallensaft und Bauchspeichel zum Speisebrei. Er ist etwa so lang, wie zwölf Finger breit sind.",
@@ -249,6 +260,7 @@
     {
       "id": "duenndarm",
       "name": "Dünndarm",
+      "hollow": true,
       "levels": {
         "einfach": {
           "text": "Das ist der Dünndarm. Er ist sehr lang. Hier holt der Körper die Energie aus dem Essen.",
@@ -287,6 +299,7 @@
     {
       "id": "dickdarm",
       "name": "Dickdarm",
+      "hollow": true,
       "levels": {
         "einfach": {
           "text": "Das ist der Dickdarm. Hier wird der Rest fester.",
@@ -325,6 +338,7 @@
     {
       "id": "blinddarm",
       "name": "Blinddarm",
+      "hollow": true,
       "levels": {
         "genau": {
           "text": "Der Blinddarm ist der Anfang des Dickdarms. An ihm hängt der kleine Wurmfortsatz. Bei einer Blinddarmentzündung ist dieser Wurmfortsatz entzündet.",
@@ -341,6 +355,7 @@
     {
       "id": "enddarm",
       "name": "Enddarm",
+      "hollow": true,
       "levels": {
         "einfach": {
           "text": "Das ist der Enddarm. Hier wartet der Rest, bis du aufs WC gehst.",
@@ -376,6 +391,7 @@
     {
       "id": "after",
       "name": "After",
+      "hollow": false,
       "levels": {
         "mittel": {
           "text": "Der After ist der Ausgang des Darms. Ein Muskel hält ihn geschlossen.",
@@ -492,6 +508,20 @@
       }
     }
   ],
+  "foods": [
+    {
+      "id": "apfel",
+      "name": "Apfel"
+    },
+    {
+      "id": "brot",
+      "name": "Brot"
+    },
+    {
+      "id": "banane",
+      "name": "Banane"
+    }
+  ],
   "ui": {
     "start": "Stell dich vor die Person. Sie steht ganz ruhig und schaut dich an.",
     "boden": "Ziele auf den Boden zwischen den Füssen und drücke.",
@@ -501,6 +531,8 @@
     "fein": "Passt es? Du kannst das Bild noch verschieben. Drücke dann auf «Passt».",
     "punkt-falsch": "Das passt noch nicht ganz. Versuche es nochmals.",
     "fertig": "Tippe auf ein Körperteil oder auf den Infoknopf.",
-    "verrutscht": "Das Bild ist verrutscht. Bitte passe es neu an."
+    "verrutscht": "Das Bild ist verrutscht. Bitte passe es neu an.",
+    "essen": "Gib der Person etwas zu essen.",
+    "zum-mund": "Führe das Essen zum Mund."
   }
 }

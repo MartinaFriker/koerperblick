@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { warpPoint, MODEL } from './fit.js';
 import { layoutLabels, labelCentre } from './labels.js';
-import { foodAt } from './food.js';
+import { foodAt, grainLook } from './food.js';
+import { smoothDirections } from './smooth.js';
 import { partsFor } from './content.js';
 
 const COLORS = {
@@ -11,12 +12,18 @@ const COLORS = {
   leber: '#c4664e', gallenblase: '#5fbf60', bauchspeicheldruese: '#f2d14b', zwoelffingerdarm: '#ffab6b',
   duenndarm: '#ffc48c', blinddarm: '#a56fd0', dickdarm: '#c98bdb', enddarm: '#9d7be0',
 };
-const FOOD = { kauen: '#ff9d2e', schlucken: '#f0912a', magen: '#e0b04a', duenndarm: '#cfa545', dickdarm: '#a8743a', ausscheiden: '#7d5230' };
+// Colour of the inner wall, for organs that can be opened.
+const INNER = {
+  speiseroehre: '#ffc9b0', magen: '#e0567a', zwoelffingerdarm: '#ffb59a', duenndarm: '#ff9f97',
+  blinddarm: '#e6b3d6', dickdarm: '#f3b8cf', enddarm: '#dca6d8',
+};
+// Meshes that open together with the part of a step, if they are parts of their own.
+const ALONG = { duenndarm: ['zwoelffingerdarm'], dickdarm: ['blinddarm'] };
 // Where the label line ends, for parts whose middle is not on the part itself (model metres).
 const POINTS = { dickdarm: [-0.1, 1.05, 0.035], enddarm: [0.004, 0.862, -0.02], magenschleimhaut: [0.075, 1.16, 0.045] };
-const PALE = 0.12, COVERING = 0.2, WORKING = 0.55;
+const PALE = 0.12, COVERING = 0.2, WAITING = 0.3;
 const LABEL_HEIGHT = 0.052, LABEL_STEP = 0.066, LABEL_SIDE = 0.36;
-const GRAINS = 16, SPARKS = 48;
+const GRAINS = 28, SPARKS = 48;
 
 const ease = (from, to, dt, speed = 7) => from + (to - from) * (1 - Math.exp(-dt * speed));
 
@@ -40,16 +47,30 @@ function labelTexture(text) {
   return { texture, aspect: canvas.width / canvas.height };
 }
 
-// Organ surface that can glow, turn transparent and move in waves (digestion).
-function organMaterial(color, side = THREE.FrontSide) {
-  const m = new THREE.MeshStandardMaterial({ color, roughness: 0.55, transparent: true, side });
-  m.userData.wave = { value: 0 };
-  m.userData.time = { value: 0 };
+// Organ surface that can glow, turn transparent, move in waves (digestion) and
+// be cut open: whatever faces the direction uCut disappears. The inner wall is
+// a second mesh with the same shape, which shares the uniforms.
+function organMaterial(color, side = THREE.FrontSide, outer = null) {
+  const m = new THREE.MeshStandardMaterial({ color, roughness: outer ? 0.4 : 0.55, transparent: true, side });
+  if (outer) { m.defines.INNER = ''; m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = -1; }
+  const u = m.userData.uniforms = outer?.userData.uniforms
+    ?? { uWave: { value: 0 }, uTime: { value: 0 }, uOpen: { value: 0 }, uCut: { value: new THREE.Vector3(0, 0, 1) } };
   m.onBeforeCompile = shader => {
-    shader.uniforms.uWave = m.userData.wave;
-    shader.uniforms.uTime = m.userData.time;
-    shader.vertexShader = 'uniform float uWave;\nuniform float uTime;\n' + shader.vertexShader.replace('#include <begin_vertex>',
-      '#include <begin_vertex>\ntransformed += objectNormal * uWave * sin(position.y * 90.0 + position.x * 40.0 + uTime * 3.0);');
+    Object.assign(shader.uniforms, u);
+    shader.vertexShader = 'attribute vec3 facing; uniform float uWave; uniform float uTime; varying vec3 vFacing; varying vec3 vPlace;\n'
+      + shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        vFacing = facing; vPlace = position;
+        transformed += objectNormal * uWave * sin(position.y * 90.0 + position.x * 40.0 + uTime * 3.0);`);
+    shader.fragmentShader = 'uniform float uOpen; uniform vec3 uCut; varying vec3 vFacing; varying vec3 vPlace;\n'
+      + shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+        float front = dot(normalize(vFacing), uCut), edge = mix(1.02, 0.3, uOpen);
+        if (uOpen > 0.0 && front > edge) discard;
+        #ifdef INNER
+          float folds = sin(vPlace.y * 420.0 + sin(vPlace.x * 160.0) * 2.0 + sin(vPlace.z * 130.0) * 2.0);
+          diffuseColor.rgb *= 0.9 + 0.12 * folds;
+        #else
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1.0, 0.9, 0.86), step(0.001, uOpen) * smoothstep(edge - 0.16, edge - 0.1, front));
+        #endif`);
   };
   return m;
 }
@@ -79,14 +100,20 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
   const disposables = [];
   const keep = x => { disposables.push(x); return x; };
 
+  const figureSource = figure.getObjectByName('figur').geometry;
+
   // --- meshes, each remembering its unstretched shape ---
   const shapes = []; // { geometry, base }
   const shape = source => {
     const geometry = keep(source.clone());
+    if (geometry.index && geometry.attributes.normal && source !== figureSource) {
+      const facing = smoothDirections(geometry.attributes.normal.array, geometry.index.array, 8);
+      geometry.setAttribute('facing', new THREE.BufferAttribute(facing, 3));
+    }
     shapes.push({ geometry, base: geometry.attributes.position.array.slice() });
     return geometry;
   };
-  const figureGeometry = shape(figure.getObjectByName('figur').geometry);
+  const figureGeometry = shape(figureSource);
   const base = shapes[0].base;
   const inside = new Float32Array(base.length / 3).map((_, i) => {
     const x = Math.abs(base[i * 3]), y = base[i * 3 + 1];
@@ -103,6 +130,12 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
       const mesh = new THREE.Mesh(shape(organs.getObjectByName(name).geometry), keep(organMaterial(COLORS[name], name === 'speiseroehre' ? THREE.DoubleSide : THREE.FrontSide)));
       mesh.userData = { part: p.id, name };
       group.add(mesh);
+      if (INNER[name]) {
+        const inner = new THREE.Mesh(mesh.geometry, keep(organMaterial(INNER[name], THREE.BackSide, mesh.material)));
+        inner.visible = false;
+        mesh.add(inner); // moves and grows with the organ
+        mesh.userData.inner = inner;
+      }
       return mesh;
     }));
   }
@@ -159,13 +192,15 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
   group.add(lines);
 
   // --- state ---
-  let fit = null, warpedPath = path, selected = null, step = null, stepTime = 0, time = 0;
+  let fit = null, warpedPath = path, selected = null, opened = null, meal = null, step = null, stepTime = 0, time = 0;
   let zoomState = { id: null, scale: 1, group: new Set(), pale: new Set() };
   let scale = 1, scaledGroup = new Set(), covering = new Set(), nextCheck = 0, layoutAngle = null, layoutKey = '';
   const centres = new Map(), points = new Map(), pivot = new THREE.Vector3();
   const v = new THREE.Vector3(), w = new THREE.Vector3(), matrix = new THREE.Matrix4(), color = new THREE.Color();
   const ray = new THREE.Raycaster();
   let shapeKey = '';
+  let turnCut = false; // choose the side of the opening again
+  const cut = new THREE.Vector3(0, 0, 1);
 
   let labelLimit = Infinity;
 
@@ -201,11 +236,17 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     layoutKey = '';
   }
 
+  const isWorking = id => !!step && (step.part[level] === id || (ALONG[step.part[level]] ?? []).includes(id));
+  const isOpen = id => id === opened || (isWorking(id) && hollow.has(id));
+  const hollow = new Set(parts.filter(p => p.hollow).map(p => p.id));
+  const onTheWay = new Set(['mund', 'zaehne', 'zunge', ...hollow]);
+
   const opacityOf = id => {
     if (zoomState.pale.has(id)) return PALE;
     if (covering.has(id)) return COVERING;
+    if (id === opened) return 1;
     if (id === 'magen' && selected === 'magenschleimhaut') return COVERING;
-    if (step) return step.part[level] === id ? WORKING : 0.1;
+    if (step) return isWorking(id) ? (isOpen(id) ? 1 : 0.55) : onTheWay.has(id) ? WAITING : 0.08;
     return 1;
   };
 
@@ -269,21 +310,28 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     return out;
   }
 
-  function moveFood(dt) {
+  function moveFood(told, toldTime) {
+    // An organ that was opened by hand also shows what happens in it, again and again.
+    const step = told ?? theme.steps.find(s => s.part[level] === opened || (ALONG[s.part[level]] ?? []).includes(opened));
+    const stepTime = told ? toldTime : (time * 0.1) % 1;
     food.visible = !!step;
     sparks.visible = !!step && ['duenndarm', 'dickdarm'].includes(step.id);
     if (!step) return;
-    color.set(FOOD[step.id]);
-    const chew = step.id === 'kauen';
+    const grow = told ? 1 : scale;
+    const place = (size, i, mesh) => {
+      if (grow !== 1) v.sub(pivot).multiplyScalar(grow).add(pivot);
+      matrix.makeScale(...Array(3).fill(size * grow)).setPosition(v);
+      mesh.setMatrixAt(i, matrix);
+    };
+    const chew = step.id === 'kauen', roomy = chew || step.id === 'magen';
     for (let i = 0; i < GRAINS; i++) {
-      const p = foodAt(warpedPath, step.from, step.to, stepTime * 1.12 - i * 0.008);
+      const p = foodAt(warpedPath, step.from, step.to, stepTime * 1.12 - i * 0.0045);
       v.set(...p);
-      const loose = chew ? 0.012 : step.id === 'magen' ? 0.02 : 0.005;
-      v.addScaledVector(jitter[i], loose * (chew || step.id === 'magen' ? Math.sin(time * 3 + i * 2) : 1));
-      const size = (chew ? 1.1 - stepTime * 0.5 : 0.8) * Math.min(1, fit.headScale + 0.1);
-      matrix.makeScale(size, size, size).setPosition(v);
-      food.setMatrixAt(i, matrix);
-      food.setColorAt(i, color);
+      const { size, color: look } = grainLook(step.id, stepTime, i, GRAINS, meal);
+      const loose = chew ? 0.006 + 0.008 * stepTime : step.id === 'magen' ? 0.022 : 0.005;
+      v.addScaledVector(jitter[i], loose * (roomy ? Math.sin(time * 3 + i * 2) : 1));
+      place(size * Math.min(1, fit.headScale + 0.1), i, food);
+      food.setColorAt(i, color.set(look));
     }
     food.instanceMatrix.needsUpdate = true;
     food.instanceColor.needsUpdate = true;
@@ -294,9 +342,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
       const life = (time * 0.6 + i / SPARKS) % 1;
       const p = foodAt(warpedPath, step.from, step.to, Math.max(0, stepTime * 1.12 - (i % 12) * 0.012 - life * 0.05));
       v.set(...p).addScaledVector(jitter[i], 0.01 + life * 0.05);
-      const size = 0.55 * (1 - life);
-      matrix.makeScale(size, size, size).setPosition(v);
-      sparks.setMatrixAt(i, matrix);
+      place(0.55 * (1 - life), i, sparks);
       sparks.setColorAt(i, color);
     }
     sparks.instanceMatrix.needsUpdate = true;
@@ -323,7 +369,13 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
       zoomState = state;
       if (state.scale > 1) { scaledGroup = state.group; pivot.copy(centres.get(state.id)); }
     },
-    setStep(next) { step = next; stepTime = 0; },
+    setStep(next) { step = next; stepTime = 0; if (next) turnCut = true; },
+    // Cut a hollow part open towards the viewer, or close it (null).
+    setOpen(id) { if (id !== opened) { opened = id; turnCut = !!id; } },
+    // What was eaten: gives the pieces their colours.
+    setFood(id) { meal = id; },
+    // Where food goes in, in room coordinates.
+    mouth: out => group.localToWorld(out.set(...warpedPath.points[0])),
     // Show the body's outline while fitting it to a person.
     setOutline(on) { if (look === 'fenster') figureMesh.material.uniforms.uFull.value = on ? 1 : 0; },
     pick(raycaster) {
@@ -342,11 +394,12 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
       const eyeWorld = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
       const eye = group.worldToLocal(eyeWorld.clone());
       if (time >= nextCheck) { nextCheck = time + 0.5; findCovering(eyeWorld); }
+      if (turnCut) { turnCut = false; cut.set(eye.x, 0, eye.z).normalize(); }
       scale = ease(scale, zoomState.scale, dt);
       if (Math.abs(scale - 1) < 0.002 && zoomState.scale === 1) { scale = 1; scaledGroup = new Set(); }
       if (lining) lining.visible = selected === 'magenschleimhaut';
       for (const [id, list] of meshes) {
-        const goal = opacityOf(id), working = step?.part[level] === id;
+        const goal = opacityOf(id), working = isWorking(id);
         for (const m of list) {
           const s = scaledGroup.has(id) ? scale : 1;
           m.scale.setScalar(s);
@@ -357,13 +410,23 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
           m.renderOrder = goal > 0.5 ? 1 : 2; // see-through parts are drawn over the solid ones
           mat.emissive.set(id === selected ? mat.color : '#000000');
           mat.emissiveIntensity = id === selected ? 0.28 + 0.12 * Math.sin(time * 4) : 0;
-          if (mat.userData.wave) {
-            mat.userData.wave.value = ease(mat.userData.wave.value, working ? (id === 'magen' ? 0.006 : 0.0018) : 0, dt);
-            mat.userData.time.value = time;
+          const u = mat.userData.uniforms, inner = m.userData.inner;
+          if (u) {
+            u.uWave.value = ease(u.uWave.value, working ? (id === 'magen' ? 0.006 : 0.0018) : 0, dt);
+            u.uTime.value = time;
+          }
+          if (inner) {
+            const open = isOpen(id);
+            if (open && !inner.visible) u.uCut.value.copy(cut);
+            u.uOpen.value = ease(u.uOpen.value, open ? 1 : 0, dt, 4);
+            if (!open && u.uOpen.value < 0.01) u.uOpen.value = 0;
+            inner.visible = u.uOpen.value > 0;
+            inner.material.opacity = mat.opacity;
+            inner.renderOrder = m.renderOrder + 0.5;
           }
         }
       }
-      moveFood(dt);
+      moveFood(step, stepTime);
       placeLabels(eye);
     },
     dispose() {

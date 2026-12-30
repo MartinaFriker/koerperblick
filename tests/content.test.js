@@ -75,3 +75,14 @@ test('voice keys are unique and usable as file names', () => {
   assert.equal(new Set(keys).size, keys.length);
   for (const k of keys) assert.match(k, /^[a-z0-9-]+$/);
 });
+
+test('hollow parts can be opened, solid ones cannot', () => {
+  const hollow = level => partsFor(theme, level).filter(p => p.hollow).map(p => p.id);
+  assert.deepEqual(hollow('einfach'), ['speiseroehre', 'magen', 'duenndarm', 'dickdarm', 'enddarm']);
+  assert.deepEqual(hollow('genau'), ['speiseroehre', 'magen', 'zwoelffingerdarm', 'duenndarm', 'dickdarm', 'blinddarm', 'enddarm']);
+});
+test('there is food to give, with the two spoken lines', () => {
+  assert.deepEqual(theme.foods.map(f => f.name), ['Apfel', 'Brot', 'Banane']);
+  assert.equal(theme.ui.essen, 'Gib der Person etwas zu essen.');
+  assert.equal(theme.ui['zum-mund'], 'Führe das Essen zum Mund.');
+});

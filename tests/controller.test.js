@@ -6,7 +6,7 @@ import { createController } from '../js/controller.js';
 const theme = JSON.parse(readFileSync(new URL('../content/verdauung.json', import.meta.url), 'utf8'));
 const tick = () => new Promise(r => setTimeout(r));
 function setup(level = 'einfach') {
-  const said = [], view = { log: [], select(id) { this.selected = id; }, setZoom(z) { this.zoom = z; }, setStep(s) { this.step = s?.id ?? null; } };
+  const said = [], view = { log: [], select(id) { this.selected = id; }, setZoom(z) { this.zoom = z; }, setStep(s) { this.step = s?.id ?? null; }, setOpen(id) { this.open = id; }, setFood(id) { this.food = id; } };
   let end = null;
   const voice = {
     say(key, text) { voice.stop(); said.push(key); voice.text = text; return new Promise(r => { end = r; }); },
@@ -117,4 +117,53 @@ test('hold (app hidden, headset off) pauses once and never resumes by itself', (
   assert.deepEqual([voice.held, state().paused, state().running], [true, true, true]);
   c.togglePause();
   assert.equal(state().paused, false);
+});
+test('looking inside: only hollow parts, enlarged, closed again by choosing something else', () => {
+  const { c, view, state } = setup('mittel');
+  c.tap('leber');
+  c.toggleOpen();
+  assert.deepEqual([state().canOpen, state().open], [false, false]);
+  c.tap('magen');
+  assert.equal(state().canOpen, true);
+  c.toggleOpen();
+  assert.deepEqual([state().open, view.open], [true, 'magen']);
+  assert.ok(view.zoom.scale >= 2);
+  c.toggleOpen();
+  assert.deepEqual([state().open, view.open], [false, null]);
+  c.toggleOpen();
+  c.tap('duenndarm');
+  assert.deepEqual([state().open, view.open], [false, null]);
+});
+test('back closes the organ and returns to real size', () => {
+  const { c, view, state } = setup();
+  c.tap('magen');
+  c.toggleOpen();
+  c.back();
+  assert.deepEqual([state().open, view.zoom.scale, state().selected], [false, 1, 'magen']);
+});
+test('offering food asks for it; giving some starts the journey with that food', async () => {
+  const { c, said, view, state, finish } = setup();
+  c.tap('magen');
+  c.offer();
+  assert.deepEqual([state().feeding, state().selected, said.at(-1), state().caption], [true, null, 'ui-essen', 'Gib der Person etwas zu essen.']);
+  c.give('apfel');
+  assert.deepEqual([state().feeding, view.food, view.step, state().running], [false, 'apfel', 'kauen', true]);
+  await tick();
+  await finish();
+  assert.equal(view.step, 'schlucken');
+  c.again();
+  await tick();
+  assert.deepEqual([view.food, view.step], ['apfel', 'kauen']);
+});
+test('food can be put away again, and the plain process has no special food', () => {
+  const { c, view, state } = setup();
+  c.offer();
+  c.back();
+  assert.deepEqual([state().feeding, state().running, state().caption], [false, false, '']);
+  c.give('brot');
+  c.process();
+  assert.equal(view.food, null);
+  c.offer();
+  c.tap('magen');
+  assert.equal(state().feeding, false);
 });

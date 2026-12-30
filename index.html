@@ -23,17 +23,17 @@
     <fieldset>
       <legend>Wie genau?</legend>
       <div class="choices">
-        <label><input type="radio" name="level" value="einfach"><span><b>Einfach</b>wenige Teile, kurze Sätze</span></label>
-        <label><input type="radio" name="level" value="mittel"><span><b>Mittel</b>alle wichtigen Organe</span></label>
-        <label><input type="radio" name="level" value="genau"><span><b>Genau</b>auch kleinere Teile</span></label>
+        <label><input type="radio" name="level" value="einfach"><span data-picto="einfach"><b>Einfach</b>wenige Teile, kurze Sätze</span></label>
+        <label><input type="radio" name="level" value="mittel"><span data-picto="mittel"><b>Mittel</b>alle wichtigen Organe</span></label>
+        <label><input type="radio" name="level" value="genau"><span data-picto="genau"><b>Genau</b>auch kleinere Teile</span></label>
       </div>
     </fieldset>
     <fieldset>
       <legend>Wo anschauen?</legend>
       <div class="choices">
-        <label><input type="radio" name="view" value="person"><span><b>An einer Person</b>mit der VR-Brille</span></label>
-        <label><input type="radio" name="view" value="figur"><span><b>Figur im Raum</b>mit der VR-Brille</span></label>
-        <label><input type="radio" name="view" value="bildschirm"><span><b>Am Bildschirm</b>ohne Brille</span></label>
+        <label><input type="radio" name="view" value="person"><span data-picto="person"><b>An einer Person</b>mit der VR-Brille</span></label>
+        <label><input type="radio" name="view" value="figur"><span data-picto="figur"><b>Figur im Raum</b>mit der VR-Brille</span></label>
+        <label><input type="radio" name="view" value="bildschirm"><span data-picto="bildschirm"><b>Am Bildschirm</b>ohne Brille</span></label>
       </div>
     </fieldset>
   </form>
@@ -51,16 +51,26 @@
   </footer>
 </main>
 <div id="stage" hidden>
-  <p id="caption" aria-live="polite"></p>
-  <div id="buttons">
-    <button data-do="info" class="primary">Info</button>
-    <button data-do="togglePause">Pause</button>
-    <button data-do="again">Nochmals</button>
-    <button data-do="plus" aria-label="Grösser">+</button>
-    <button data-do="minus" aria-label="Kleiner">−</button>
-    <button data-do="back">Zurück</button>
+  <div id="bar">
+    <p id="caption" aria-live="polite"></p>
+    <div id="buttons">
+      <button data-do="info" data-picto="info" class="primary"><em>Info</em></button>
+      <button data-do="togglePause" data-picto="togglePause"><em>Pause</em></button>
+      <button data-do="again" data-picto="again"><em>Nochmals</em></button>
+      <button data-do="offer" data-picto="offer" class="food"><em>Essen geben</em></button>
+      <button data-do="toggleOpen" data-picto="toggleOpen"><em>Hineinschauen</em></button>
+      <button data-do="plus" data-picto="plus"><em>Grösser</em></button>
+      <button data-do="minus" data-picto="minus"><em>Kleiner</em></button>
+      <button data-do="back" data-picto="back"><em>Zurück</em></button>
+    </div>
+    <div id="foods" hidden>
+      <button data-food="apfel" data-picto="apfel"><em>Apfel</em></button>
+      <button data-food="brot" data-picto="brot"><em>Brot</em></button>
+      <button data-food="banane" data-picto="banane"><em>Banane</em></button>
+      <button data-do="back" data-picto="back"><em>Zurück</em></button>
+    </div>
   </div>
-  <button data-do="leave" id="leave" aria-label="Beenden">✕</button>
+  <button data-do="leave" data-picto="leave" id="leave" aria-label="Beenden"></button>
 </div>
 <script type="module" src="js/start.js"></script>
 </body>

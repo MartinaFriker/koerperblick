@@ -3,11 +3,15 @@ import { partsFor, partText } from './content.js';
 import { createSequence } from './sequence.js';
 import { createZoom } from './zoom.js';
 
+const OPEN_ZOOM = 2.2; // an opened part is at least this large
+
 export function createController({ view, voice, theme, level, onChange = () => {} }) {
   const parts = partsFor(theme, level);
   const zoom = createZoom(parts);
   const sequence = createSequence(theme.steps, level, voice);
   let selected = null;
+  let open = false; // the selected part is cut open
+  let feeding = false; // food is on offer
   let caption = '';
   let last = null; // what "Nochmals" repeats
   let paused = false;
@@ -23,10 +27,12 @@ export function createController({ view, voice, theme, level, onChange = () => {
   };
 
   const show = () => {
+    const part = parts.find(p => p.id === selected);
     view.select(selected);
+    view.setOpen(open ? selected : null);
     view.setZoom(zoom.state);
     onChange({
-      selected, name: parts.find(p => p.id === selected)?.name ?? null, caption,
+      selected, name: part?.name ?? null, caption, open, canOpen: !!part?.hollow, feeding,
       running: sequence.running, speaking: sequence.running || talk !== null, paused, scale: zoom.state.scale,
     });
   };
@@ -34,6 +40,8 @@ export function createController({ view, voice, theme, level, onChange = () => {
     sequence.stop();
     talk = null;
     paused = false;
+    feeding = false;
+    if (id !== selected) open = false;
     selected = id;
     zoom.select(id);
   };
@@ -62,10 +70,29 @@ export function createController({ view, voice, theme, level, onChange = () => {
       say(`teil-${selected}-${level}`, caption);
       show();
     },
-    process() {
+    process() { controller.give(null); },
+    // Show the food that can be given.
+    offer() {
       choose(null);
-      last = controller.process;
+      feeding = true;
+      last = controller.offer;
+      caption = theme.ui.essen;
+      say('ui-essen', caption);
+      show();
+    },
+    // The food is in the mouth: watch its whole way. null: the process without special food.
+    give(food) {
+      choose(null);
+      last = () => controller.give(food);
+      view.setFood(food);
       sequence.start();
+    },
+    // Open the front wall of a hollow part to look inside, or close it.
+    toggleOpen() {
+      if (!parts.find(p => p.id === selected)?.hollow) return;
+      open = !open;
+      if (open && zoom.state.scale < OPEN_ZOOM) zoom.by(OPEN_ZOOM / zoom.state.scale);
+      show();
     },
     again() { (last ?? controller.info)(); },
     togglePause() {
@@ -79,7 +106,7 @@ export function createController({ view, voice, theme, level, onChange = () => {
     hold() { if (!paused) controller.togglePause(); },
     zoomBy(factor) { zoom.by(factor); show(); },
     back() {
-      if (zoom.state.scale > 1) { zoom.reset(); show(); } else controller.tap(null);
+      if (zoom.state.scale > 1 || open) { zoom.reset(); open = false; show(); } else controller.tap(null);
     },
     close() {
       choose(null);

@@ -5,3 +5,37 @@ export function foodAt({ points, marks }, from, to, t) {
   const a = points[i], b = points[Math.min(points.length - 1, i + 1)];
   return a.map((v, k) => v + (b[k] - v) * f);
 }
+
+// Has the held food reached the mouth? Close to it, or aimed at it from afar.
+export function reachesMouth({ origin, direction }, held, mouth) {
+  const gap = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+  if (gap(held, mouth) < 0.15) return true;
+  const length = Math.hypot(...direction);
+  const along = mouth.reduce((s, m, i) => s + (m - origin[i]) * direction[i], 0) / length;
+  return along > 0 && gap(origin.map((o, i) => o + (direction[i] / length) * along), mouth) < 0.15;
+}
+
+// Skin or crust first, then what is inside.
+export const FOOD_COLORS = { apfel: ['#e5484d', '#fff0c9'], brot: ['#b9783a', '#f6d9a4'], banane: ['#ffd43b', '#fff3c4'] };
+const PLAIN = ['#ff9d2e', '#ffc06b'], MUSH = '#e0b04a', THIN = '#cfa545', DRY = '#a8743a', REST = '#7d5230';
+
+const mix = (a, b, t) => '#' + [1, 3, 5].map(i => {
+  const [x, y] = [a, b].map(c => parseInt(c.slice(i, i + 2), 16));
+  return Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
+}).join('');
+
+// Look of piece i of n at time t (0..1) of a step: { size, color }.
+export function grainLook(step, t, i, n, food = null) {
+  const own = (FOOD_COLORS[food] ?? PLAIN)[i % 2];
+  switch (step) {
+    case 'kauen': {
+      const born = i < 4 ? 0 : (0.75 * (i - 3)) / (n - 3); // new pieces appear as it is chewed
+      return { size: t < born ? 0 : i < 4 ? 2.4 - 1.5 * t : 0.9, color: own };
+    }
+    case 'schlucken': return { size: 0.85, color: own };
+    case 'magen': return { size: 0.85 - 0.15 * t, color: mix(own, MUSH, Math.min(1, t * 1.4)) };
+    case 'duenndarm': return { size: 0.7, color: mix(MUSH, THIN, t) };
+    case 'dickdarm': return { size: 0.7 + 0.15 * t, color: mix(THIN, DRY, t) };
+    default: return { size: 0.9, color: REST };
+  }
+}

@@ -2,7 +2,7 @@
 
 export function partsFor(theme, level) {
   return theme.parts.filter(p => p.levels[level]).map(p => ({
-    id: p.id, name: p.name, meshes: p.levels[level].meshes, connected: p.levels[level].connected,
+    id: p.id, name: p.name, meshes: p.levels[level].meshes, connected: p.levels[level].connected, hollow: p.hollow,
   }));
 }
 

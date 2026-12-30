@@ -2,7 +2,7 @@
 // Bump VERSION on every change to the app's files.
 import { voiceLines } from './js/content.js';
 
-const VERSION = 'v1';
+const VERSION = 'v2';
 const APP_PREFIX = 'koerperblick-app-';
 const APP_CACHE = APP_PREFIX + VERSION;
 const LIB_CACHE = 'koerperblick-libs';
@@ -15,7 +15,7 @@ const LIB_FILES = [
 ];
 const APP_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'content/verdauung.json',
-  'js/start.js', 'js/settings.js', 'js/scene.js', 'js/body.js', 'js/labels.js', 'js/food.js', 'js/fit.js',
+  'js/start.js', 'js/settings.js', 'js/scene.js', 'js/body.js', 'js/labels.js', 'js/food.js', 'js/food-models.js', 'js/smooth.js', 'js/pictos.js', 'js/fit.js',
   'js/zoom.js', 'js/sequence.js', 'js/audio.js', 'js/content.js', 'js/controller.js', 'js/flat.js',
   'js/xr/session.js', 'js/xr/fit-flow.js', 'js/xr/panel.js', 'js/xr/pointer.js',
   'assets/verdauung.glb', 'assets/verdauung-path.json', 'assets/figur.glb', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg',

@@ -35,6 +35,10 @@ const PARTS = {
   after: ['After', all([]), all(['enddarm'])],
 };
 
+// Parts that can be opened to look inside.
+const HOLLOW = ['speiseroehre', 'magen', 'zwoelffingerdarm', 'duenndarm', 'dickdarm', 'blinddarm', 'enddarm'];
+const FOODS = { apfel: 'Apfel', brot: 'Brot', banane: 'Banane' };
+
 // id: [title, highlighted part per level, path mark where the food starts, where it ends]
 const STEPS = {
   kauen: ['Kauen', { ...all('mund'), genau: 'zaehne' }, 'mund', 'mund'],
@@ -48,6 +52,7 @@ const STEPS = {
 const UI = {
   start: 'Start', boden: 'Boden', kopf: 'Kopf', schulter1: 'Erste Schulter', schulter2: 'Zweite Schulter',
   fein: 'Feinanpassung', 'punkt-falsch': 'Punkt stimmt nicht', fertig: 'Fertig', verrutscht: 'Ansicht verrutscht',
+  essen: 'Essen anbieten', 'zum-mund': 'Essen in der Hand',
 };
 
 const theme = {
@@ -58,12 +63,13 @@ const theme = {
     LEVELS.forEach((level, i) => {
       if (texts[i] !== '–') levels[level] = { text: texts[i], meshes: meshes[level], connected: connected[level] };
     });
-    return { id, name, levels };
+    return { id, name, hollow: HOLLOW.includes(id), levels };
   }),
   steps: Object.entries(STEPS).map(([id, [title, part, from, to]]) => {
     const texts = row(title);
     return { id, title, part, from, to, text: Object.fromEntries(LEVELS.map((l, i) => [l, texts[i]])) };
   }),
+  foods: Object.entries(FOODS).map(([id, name]) => ({ id, name })),
   ui: Object.fromEntries(Object.entries(UI).map(([key, title]) => [key, row(title)[0]])),
 };
 writeFileSync(new URL('content/verdauung.json', root), JSON.stringify(theme, null, 2) + '\n');

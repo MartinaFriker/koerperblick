@@ -1,6 +1,7 @@
 // Start page: choose level and view, then start on the screen or in the headset.
 import { parseSettings, serializeSettings } from './settings.js';
-import { createLoader, createVoice } from './audio.js';
+import { createLoader, createVoice, createDeviceVoice } from './audio.js';
+import { addPictos } from './pictos.js';
 
 const VOICE_FOLDER = 'assets/voice/platzhalter/';
 const $ = id => document.getElementById(id);
@@ -52,7 +53,7 @@ async function start() {
   showMessage('');
   const ctx = new AudioContext();
   ctx.resume();
-  const voice = createVoice(ctx, createLoader(ctx, VOICE_FOLDER));
+  const voice = createVoice(ctx, createLoader(ctx, VOICE_FOLDER), { device: createDeviceVoice() });
   try {
     if (settings.view === 'bildschirm') {
       $('home').hidden = true;
@@ -74,6 +75,7 @@ async function start() {
 }
 startButton.addEventListener('click', start);
 
+addPictos(document);
 refresh();
 load();
 (emulate ? import('./xr/emulate.js').then(m => m.installEmulator()) : Promise.resolve())

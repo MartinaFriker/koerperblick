@@ -53,5 +53,7 @@ Diese Sätze sind auf allen Stufen gleich.
 | Punkt stimmt nicht | Das passt noch nicht ganz. Versuche es nochmals. |
 | Fertig | Tippe auf ein Körperteil oder auf den Infoknopf. |
 | Ansicht verrutscht | Das Bild ist verrutscht. Bitte passe es neu an. |
+| Essen anbieten | Gib der Person etwas zu essen. |
+| Essen in der Hand | Führe das Essen zum Mund. |
 
-**Knöpfe:** Info · Pause · Weiter · Nochmals · Grösser · Kleiner · Zurück · Passt · Neu anpassen · Beenden
+**Knöpfe:** Info · Pause · Weiter · Nochmals · Grösser · Kleiner · Zurück · Essen geben · Hineinschauen · Schliessen · Apfel · Brot · Banane · Passt · Neu anpassen · Beenden
