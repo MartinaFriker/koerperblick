@@ -2,7 +2,7 @@
 // Bump VERSION on every change to the app's files.
 import { voiceLines } from './js/content.js';
 
-const VERSION = 'v4';
+const VERSION = 'v5';
 const APP_PREFIX = 'koerperblick-app-';
 const APP_CACHE = APP_PREFIX + VERSION;
 const LIB_CACHE = 'koerperblick-libs';

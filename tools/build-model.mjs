@@ -2,7 +2,7 @@
 // BodyParts3D meshes in tools/source (see README, "3D model").
 import { readFileSync, writeFileSync } from 'node:fs';
 import { MeshoptSimplifier } from 'meshoptimizer';
-import { figureAt } from './figure.mjs';
+import { figureAt, gumsAt, GUM_FLAT } from './figure.mjs';
 
 const SOURCE = new URL('source/', import.meta.url);
 const ASSETS = new URL('../assets/', import.meta.url);
@@ -267,6 +267,24 @@ function surface(f, min, max, step) {
   return { points, tris };
 }
 
+// Only the crown of a tooth can be seen in a real mouth, the long root hides in
+// the jaw. Returns the crowns and the line of the gums for both jaws.
+function crowns(ids) {
+  const teeth = [], arches = { upper: [], lower: [] };
+  for (const id of ids) {
+    const { points, tris } = mesh(id), ys = points.map(p => p[1]), low = Math.min(...ys), high = Math.max(...ys);
+    const upper = low > 1.5275, c = mean(points), back = Math.min(1, Math.max(0, (0.082 - c[2]) / 0.03)); // 0 front teeth, 1 molars
+    const height = 0.0095 - 0.0025 * back, sign = upper ? 1 : -1, bite = upper ? low : high;
+    const beyond = p => (p[1] - bite) * sign - height; // above 0: root
+    teeth.push({ points, tris: tris.filter(t => t.some(i => beyond(points[i]) < 0.002)) });
+    const neck = mean(points.filter(p => Math.abs(beyond(p)) < 0.002)), r = 0.0052 + 0.0014 * back;
+    arches[upper ? 'upper' : 'lower'].push([neck[0], (bite + sign * (height + (r / GUM_FLAT) * 0.6)) * GUM_FLAT, neck[2], r]);
+  }
+  // Along the arch: from the left molars to the front and back on the right.
+  const along = a => a.sort((p, q) => Math.atan2(p[0] + 0.0007, p[2] - 0.045) - Math.atan2(q[0] + 0.0007, q[2] - 0.045));
+  return { teeth, arches: [along(arches.upper), along(arches.lower)] };
+}
+
 await MeshoptSimplifier.ready;
 // The figure needs no source files: "npm run figure" builds only this one.
 writeGlb({ figur: simplify(surface(figureAt, [-0.36, -0.03, -0.2], [0.36, 1.76, 0.2], 0.004), 24000) }, new URL('figur.glb', ASSETS), 'Körperblick');
@@ -275,8 +293,9 @@ if (new Set(BOWEL).size !== 54) throw new Error('bowel pieces: ' + new Set(BOWEL
 const cache = new Map();
 const mesh = id => cache.get(id) ?? cache.set(id, readObj(id)).get(id);
 const out = {};
+const mouth = crowns(PARTS.zaehne[0]);
 for (const [name, [ids, max]] of Object.entries(PARTS)) {
-  const pieces = ids.map(mesh);
+  const pieces = name === 'zaehne' ? mouth.teeth : ids.map(mesh);
   if (name === 'speiseroehre') {
     const top = mesh(2563).points.filter(p => p[1] > 1.46), low = mesh(2770).points.filter(p => p[1] < 1.5);
     pieces.push(tube(mean(top), mean(low), 0.008));
@@ -284,6 +303,7 @@ for (const [name, [ids, max]] of Object.entries(PARTS)) {
   out[name] = simplify(merge(pieces), max);
   console.log(name.padEnd(20), merge(pieces).tris.length, '->', out[name].indices.length / 3);
 }
+out.zahnfleisch = simplify(surface(gumsAt(mouth.arches), [-0.045, 1.5, 0.02], [0.045, 1.57, 0.105], 0.001), 5000);
 writeGlb(out, new URL('verdauung.glb', ASSETS));
 const path = foodPath(mesh);
 writeFileSync(new URL('verdauung-path.json', ASSETS), JSON.stringify(path) + '\n');

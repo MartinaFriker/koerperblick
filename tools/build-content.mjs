@@ -15,8 +15,8 @@ const all = v => ({ einfach: v, mittel: v, genau: v });
 
 // id: [title in the document, meshes per level, connected parts per level]
 const PARTS = {
-  mund: ['Mund', all(['zaehne', 'zunge']), all(['speiseroehre'])],
-  zaehne: ['Zähne', all(['zaehne']), all(['zunge'])],
+  mund: ['Mund', all(['zaehne', 'zahnfleisch', 'zunge']), all(['speiseroehre'])],
+  zaehne: ['Zähne', all(['zaehne', 'zahnfleisch']), all(['zunge'])],
   zunge: ['Zunge', all(['zunge']), all(['zaehne', 'speiseroehre'])],
   speicheldruesen: ['Speicheldrüsen', all(['speicheldruesen']), all(['zunge'])],
   speiseroehre: ['Speiseröhre', all(['speiseroehre']), { einfach: ['mund', 'magen'], mittel: ['mund', 'magen'], genau: ['zunge', 'magen'] }],

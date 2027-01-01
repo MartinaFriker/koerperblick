@@ -9,7 +9,7 @@ import { smoothDirections } from './smooth.js';
 import { partsFor } from './content.js';
 
 const COLORS = {
-  zaehne: '#fffdf5', zunge: '#ff8fa3', speicheldruesen: '#ffd166', speiseroehre: '#ff9f5a', magen: '#ff6f91',
+  zaehne: '#fffaf0', zahnfleisch: '#e8868f', zunge: '#ff8fa3', speicheldruesen: '#ffd166', speiseroehre: '#ff9f5a', magen: '#ff6f91',
   leber: '#c4664e', gallenblase: '#5fbf60', bauchspeicheldruese: '#f2d14b', zwoelffingerdarm: '#ffab6b',
   duenndarm: '#ffc48c', blinddarm: '#a56fd0', dickdarm: '#c98bdb', enddarm: '#9d7be0',
 };
@@ -83,14 +83,14 @@ function figureMaterial(look) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
     uniforms: { uFull: { value: glass ? 1 : 0 } },
-    vertexShader: `attribute float inside; varying float vInside; varying vec3 vN; varying vec3 vV;
-      void main() { vInside = inside; vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }`,
+    vertexShader: `attribute float inside; attribute float between; varying float vInside; varying float vRim; varying vec3 vN; varying vec3 vV;
+      void main() { vInside = inside; vRim = 1.0 - 0.8 * between; vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }`,
     fragmentShader: glass
-      ? `varying vec3 vN; varying vec3 vV; void main() { float f = abs(dot(normalize(vN), normalize(vV)));
+      ? `varying float vRim; varying vec3 vN; varying vec3 vV; void main() { float f = 1.0 - (1.0 - abs(dot(normalize(vN), normalize(vV)))) * vRim;
           gl_FragColor = vec4(mix(vec3(0.75, 0.9, 1.0), vec3(0.42, 0.6, 0.85), f), mix(0.6, 0.16, f)); }`
-      : `uniform float uFull; varying float vInside; varying vec3 vN; varying vec3 vV; void main() { float f = abs(dot(normalize(vN), normalize(vV)));
+      : `uniform float uFull; varying float vInside; varying float vRim; varying vec3 vN; varying vec3 vV; void main() { float f = abs(dot(normalize(vN), normalize(vV)));
           float window = vInside * smoothstep(0.1, 0.75, f) * 0.62;
-          float outline = (1.0 - f) * (1.0 - f) * 0.7 * uFull;
+          float outline = (1.0 - f) * (1.0 - f) * 0.7 * vRim * uFull;
           gl_FragColor = vec4(mix(vec3(0.05, 0.07, 0.16), vec3(0.5, 0.85, 1.0), clamp(outline / (window + outline + 0.001), 0.0, 1.0)), max(window, outline)); }`,
   });
 }
@@ -119,9 +119,15 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
   const base = shapes[0].base;
   const inside = new Float32Array(base.length / 3).map((_, i) => {
     const x = Math.abs(base[i * 3]), y = base[i * 3 + 1];
-    return THREE.MathUtils.smoothstep(y, 0.72, 0.95) * (1 - THREE.MathUtils.smoothstep(x, 0.11, 0.19));
+    return THREE.MathUtils.smoothstep(y, 0.72, 0.95) * (1 - (y > 1.5 ? THREE.MathUtils.smoothstep(x, 0.064, 0.076) : THREE.MathUtils.smoothstep(x, 0.11, 0.19))); // without the ears
   });
   figureGeometry.setAttribute('inside', new THREE.BufferAttribute(inside, 1));
+  // Between the legs many edges meet, which would light up as a bright patch.
+  const between = new Float32Array(base.length / 3).map((_, i) => {
+    const x = Math.abs(base[i * 3]), y = base[i * 3 + 1];
+    return THREE.MathUtils.smoothstep(y, 0.5, 0.72) * (1 - THREE.MathUtils.smoothstep(y, 0.82, 0.9)) * (1 - THREE.MathUtils.smoothstep(x, 0.02, 0.07));
+  });
+  figureGeometry.setAttribute('between', new THREE.BufferAttribute(between, 1));
   const figureMesh = new THREE.Mesh(figureGeometry, keep(figureMaterial(look)));
   figureMesh.renderOrder = 0;
   group.add(figureMesh);

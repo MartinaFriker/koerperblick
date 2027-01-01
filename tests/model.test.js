@@ -4,7 +4,7 @@ import { readFileSync, statSync } from 'node:fs';
 
 const GLB = new URL('../assets/verdauung.glb', import.meta.url);
 const PATH = new URL('../assets/verdauung-path.json', import.meta.url);
-const MESHES = ['zaehne', 'zunge', 'speicheldruesen', 'speiseroehre', 'magen', 'leber', 'gallenblase',
+const MESHES = ['zaehne', 'zahnfleisch', 'zunge', 'speicheldruesen', 'speiseroehre', 'magen', 'leber', 'gallenblase',
   'bauchspeicheldruese', 'zwoelffingerdarm', 'duenndarm', 'blinddarm', 'dickdarm', 'enddarm'];
 
 function readGlb() {

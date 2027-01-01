@@ -10,6 +10,7 @@
           "text": "Das ist der Mund. Hier kaust du das Essen.",
           "meshes": [
             "zaehne",
+            "zahnfleisch",
             "zunge"
           ],
           "connected": [
@@ -20,6 +21,7 @@
           "text": "Im Mund beginnt die Verdauung. Die Zähne zerkleinern das Essen, die Zunge schiebt es hin und her.",
           "meshes": [
             "zaehne",
+            "zahnfleisch",
             "zunge"
           ],
           "connected": [
@@ -36,7 +38,8 @@
         "genau": {
           "text": "Die Schneidezähne beissen ab. Die Backenzähne zermahlen das Essen. Je kleiner die Stücke sind, desto leichter lassen sie sich verdauen.",
           "meshes": [
-            "zaehne"
+            "zaehne",
+            "zahnfleisch"
           ],
           "connected": [
             "zunge"

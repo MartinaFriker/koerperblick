@@ -84,3 +84,37 @@ test('the tube between throat and gullet is closed and its surface points outwar
   }
   assert.ok(front >= 20, `${front} tube triangles`);
 });
+
+// Edges of the figure in one direction along x, at a height and depth.
+function cuts(y, z, from, to) {
+  const out = [];
+  for (let x = from, was = figureAt([from, y, z]) < 0; x <= to; x += 0.0005) {
+    const is = figureAt([x, y, z]) < 0;
+    if (is !== was) out.push(x);
+    was = is;
+  }
+  return out;
+}
+
+test('the arm gets thinner without a knob at the elbow', () => {
+  const width = (y, z = -0.008) => { const c = cuts(y, z, 0.13, 0.34).slice(-2); return c[1] - c[0]; };
+  const upper = width(1.2), elbow = width(1.12), fore = width(1.07), wrist = width(0.93, 0.013);
+  assert.ok(upper > elbow && elbow > wrist * 1.3, `${upper} ${elbow} ${wrist}`);
+  assert.ok(fore - elbow < 0.005, `forearm ${fore}, elbow ${elbow}`);
+});
+
+test('hip and thigh form one even outline', () => {
+  const edge = y => cuts(y, -0.005, 0.06, 0.2)[0];
+  const line = []; for (let y = 0.6; y <= 1.0; y += 0.02) line.push(edge(y));
+  for (let i = 1; i < line.length - 1; i++) assert.ok(Math.abs(line[i - 1] + line[i + 1] - 2 * line[i]) < 0.0025, `bend at ${0.6 + i * 0.02}: ${line}`);
+  assert.ok(Math.max(...line) < 0.17);
+});
+
+test('only the crowns of the teeth show, set in gums', () => {
+  const teeth = positions('verdauung.glb', 'zaehne'), gums = positions('verdauung.glb', 'zahnfleisch');
+  const span = Math.max(...teeth.map(v => v[1])) - Math.min(...teeth.map(v => v[1]));
+  assert.ok(span < 0.036, `teeth ${span} m high`);
+  assert.ok(Math.max(...gums.map(v => v[1])) > Math.max(...teeth.map(v => v[1])), 'upper teeth end in the gum');
+  assert.ok(Math.min(...gums.map(v => v[1])) < Math.min(...teeth.map(v => v[1])), 'lower teeth end in the gum');
+  for (const v of gums) assert.ok(figureAt(v) < 0, `gum ${v}`);
+});
