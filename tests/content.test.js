@@ -83,6 +83,12 @@ test('hollow parts can be opened, solid ones cannot', () => {
 });
 test('there is food to give, with the two spoken lines', () => {
   assert.deepEqual(theme.foods.map(f => f.name), ['Apfel', 'Brot', 'Banane']);
-  assert.equal(theme.ui.essen, 'Gib der Person etwas zu essen.');
+  assert.equal(theme.ui['essen-bildschirm'], 'Zieh das Essen zum Mund oder tippe darauf.');
   assert.equal(theme.ui['zum-mund'], 'Führe das Essen zum Mund.');
+});
+test('names are only shown: no spoken line for them, nor for the small tips', () => {
+  const keys = voiceLines(theme).map(l => l.key);
+  assert.ok(!keys.some(k => k.startsWith('name-')));
+  assert.ok(Object.keys(theme.tips).length === 4 && !keys.some(k => k.includes('tip')));
+  assert.ok(!JSON.stringify(theme).includes('Infoknopf'));
 });

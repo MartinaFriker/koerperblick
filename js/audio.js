@@ -25,7 +25,8 @@ export function createVoice(ctx, load, { secondsPerWord, minimum, device } = {})
 
   const voice = {
     // least: shortest time in seconds this line should take, even if spoken faster.
-    say(key, text, { least = 0 } = {}) {
+    // silent: only wait as long as reading takes.
+    say(key, text, { least = 0, silent = false } = {}) {
       voice.stop();
       if (ctx.state === 'suspended') ctx.resume();
       return new Promise(resolve => {
@@ -38,7 +39,7 @@ export function createVoice(ctx, load, { secondsPerWord, minimum, device } = {})
           resolve(result);
         };
         current = c;
-        Promise.resolve().then(() => load(key)).catch(() => null).then(buffer => {
+        Promise.resolve().then(() => (silent ? null : load(key))).catch(() => null).then(buffer => {
           if (current !== c) return;
           if (buffer) {
             c.length = Math.max(buffer.duration, least);
@@ -55,7 +56,7 @@ export function createVoice(ctx, load, { secondsPerWord, minimum, device } = {})
           } else {
             c.length = c.left = Math.max(least, readingTime(text, secondsPerWord, minimum));
             if (!c.paused) startTimer(c);
-            if (device?.ready) {
+            if (!silent && device?.ready) {
               c.device = c.speaking = true;
               device.speak(text, ok => {
                 if (current !== c) return;

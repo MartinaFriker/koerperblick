@@ -36,26 +36,40 @@ function wrap(c, text, width) {
 
 export function createPanel() {
   const group = new THREE.Group();
+  // value: { title?, text, note? }
   const text = board(PIXELS, 470, (c, value) => {
-    if (!value) return;
-    let size = 58, lines;
-    do { size -= 4; c.font = `500 ${size}px ${FONT}`; lines = wrap(c, value, PIXELS - 90); } while (lines.length * size * 1.3 > 400);
-    const h = lines.length * size * 1.3 + 60, top = 470 - h;
+    if (!value?.text) return;
+    let size = 58, rows, h;
+    const line = (words, weight, color, scale = 1) => {
+      c.font = `${weight} ${size * scale}px ${FONT}`;
+      return wrap(c, words, PIXELS - 90).map(l => ({ l, weight, color, size: size * scale }));
+    };
+    do {
+      size -= 4;
+      rows = [...(value.title ? line(value.title, 700, '#1d6b84') : []), ...line(value.text, 500, '#14263a'), ...(value.note ? line(value.note, 500, '#4a6072', 0.75) : [])];
+      h = rows.reduce((sum, r) => sum + r.size * 1.3, 60);
+    } while (h > 466);
     c.fillStyle = 'rgba(255,255,255,0.95)';
-    c.beginPath(); c.roundRect(0, top, PIXELS, h, 40); c.fill();
-    c.fillStyle = '#14263a';
+    c.beginPath(); c.roundRect(0, 470 - h, PIXELS, h, 40); c.fill();
     c.textBaseline = 'middle';
-    lines.forEach((l, i) => c.fillText(l, 45, top + 30 + size * 1.3 * (i + 0.5)));
+    let y = 470 - h + 30;
+    for (const r of rows) {
+      c.font = `${r.weight} ${r.size}px ${FONT}`;
+      c.fillStyle = r.color;
+      c.fillText(r.l, 45, y + r.size * 0.65);
+      y += r.size * 1.3;
+    }
   });
   text.position.y = 235 * PX + 0.02;
-  text.userData.redraw('');
+  text.userData.redraw(null);
   group.add(text);
   let buttons = [], shown = '', key = '';
 
   return {
     group,
-    setText(value) { if (value !== shown) { shown = value; text.userData.redraw(value); } },
-    // rows: [[{ do, label, picto?, on, main }]]; the picto is named like the button
+    setText(value) { const next = JSON.stringify(value); if (next !== shown) { shown = next; text.userData.redraw(value); } },
+    // rows: [[{ do, label, picto?, number?, on, main }]]; the picto is named like the button.
+    // null leaves a gap, so that buttons keep their places.
     setButtons(rows) {
       const next = JSON.stringify(rows);
       if (next === key) return;
@@ -63,16 +77,18 @@ export function createPanel() {
       for (const b of buttons) b.userData.free();
       buttons = rows.flatMap((row, r) => {
         const w = (PIXELS - (row.length - 1) * 20) / row.length;
-        return row.map((spec, i) => {
+        return row.flatMap((spec, i) => {
+          if (!spec) return [];
           const b = board(Math.round(w), ROW, (c, hover) => {
             c.globalAlpha = spec.on === false ? 0.4 : 1;
             c.fillStyle = hover && spec.on !== false ? '#a9e6f5' : spec.main ? '#ffd54d' : '#ffffff';
             c.beginPath(); c.roundRect(4, 4, w - 8, ROW - 8, 40); c.fill();
-            drawPicto(c, spec.picto ?? spec.do, w / 2 - 56, 14, 112);
+            if (!spec.number) drawPicto(c, spec.picto ?? spec.do, w / 2 - 56, 14, 112);
             c.fillStyle = '#14263a';
             c.textAlign = 'center'; c.textBaseline = 'middle';
+            if (spec.number) { c.font = `700 84px ${FONT}`; c.fillText(spec.number, w / 2, 76); }
             let size = 48;
-            do { size -= 2; c.font = `700 ${size}px ${FONT}`; } while (c.measureText(spec.label).width > w - 36 && size > 20);
+            do { size -= 2; c.font = `700 ${size}px ${FONT}`; } while (c.measureText(spec.label).width > w - 24 && size > 20);
             c.fillText(spec.label, w / 2, 153);
           });
           b.userData.spec = spec;

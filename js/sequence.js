@@ -2,37 +2,41 @@
 
 const LEAST = 7; // seconds per step, so the food can be followed with the eyes
 
-export function createSequence(steps, level, voice) {
+// silent: nothing is spoken, the steps last as long as reading takes.
+export function createSequence(steps, level, voice, { silent = false } = {}) {
   let run = 0; // changes with every start and stop, so old runs end quietly
   let index = -1;
   let paused = false;
   let listener = () => {};
 
-  const end = () => { run++; index = -1; paused = false; listener(null); };
+  const end = done => { run++; index = -1; paused = false; listener(null, done); };
 
-  async function play(mine) {
-    for (let i = 0; i < steps.length; i++) {
+  async function play(mine, from, aloud) {
+    for (let i = from; i < steps.length; i++) {
       index = i;
       listener(steps[i]);
-      const result = await voice.say(`schritt-${steps[i].id}-${level}`, steps[i].text[level], { least: LEAST });
+      const result = await voice.say(`schritt-${steps[i].id}-${level}`, steps[i].text[level], { least: LEAST, silent: silent && !(aloud && i === from) });
       if (mine !== run) return;
-      if (result !== 'done') break;
+      if (result !== 'done') { end(false); return; }
     }
-    end();
+    end(true);
   }
 
   return {
-    start() { paused = false; play(++run); },
+    // aloud: read this one step even on a silent journey.
+    start(from = 0, { aloud = false } = {}) { paused = false; play(++run, from, aloud); },
     stop() {
       if (index < 0) return;
-      end();
+      end(false);
       voice.stop();
     },
     pause() { if (index >= 0 && !paused) { paused = true; voice.pause(); } },
     resume() { if (paused) { paused = false; voice.resume(); } },
+    // callback(step), at the end callback(null, done): done is false if it was stopped.
     onStep(callback) { listener = callback; },
     progress: () => (index < 0 ? null : { step: steps[index], t: voice.progress() }),
     get running() { return index >= 0; },
+    get index() { return index; },
     get paused() { return paused; },
   };
 }

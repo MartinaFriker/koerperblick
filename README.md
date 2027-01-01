@@ -8,14 +8,16 @@ Design: `docs/superpowers/specs/2026-12-30-koerperblick-design.md`. Live: https:
 
 - **Level:** *Einfach*, *Mittel*, *Genau* (number of parts and length of the texts; no Latin names anywhere).
 - **View:** *An einer Person* (headset, on a real person), *Figur im Raum* (headset), *Am Bildschirm*.
-- Tap a part or its label: its name is spoken. *Info* explains the selected part, or the whole process if nothing is selected. *Grösser* / *Kleiner* enlarges the part in its place.
+- Tap a part or its label: its name and explanation appear as text. *Vorlesen* (loudspeaker) reads the text on show. *Grösser* / *Kleiner* enlarges the part in its place.
 - *Hineinschauen* opens the front wall of hollow parts (gullet, stomach, bowel).
-- *Essen geben* offers an apple, bread and a banana. Screen: drag to the mouth or tap. Headset: grab with the trigger or a pinch and carry it to the mouth, or aim at the mouth and let go; the board works too. Then the whole way through the body is shown, the organ at work opens by itself.
-- The choice is kept in the link: `?level=mittel&view=person`. Nothing is stored or sent; the app never reads the camera image.
+- *Essen geben* offers an apple, bread and a banana. Screen: drag to the mouth or tap. Headset: grab with the trigger or a pinch and carry it to the mouth, or aim at the mouth and let go; the board works too. Then the whole way through the body is shown, the organ at work opens by itself. The numbered steps lead to any part of the journey. Tapping a part on the way explains it; *Weiter* goes on with the same step. A tap beside the figure changes nothing.
+- *Reise automatisch vorlesen* (start page): switched off, the journey runs quietly and only the loudspeaker button reads.
+- Keyboard: Tab reaches a list of the parts and all buttons, the arrow keys turn the figure, Escape goes back one level.
+- The choice is kept in the link: `?level=mittel&view=person&sound=auto`. Nothing is stored or sent; the app never reads the camera image.
 
 ### Fitting to a person
 
-The person stands still, facing the viewer, arms slightly away from the body. Aim with the controller (or hand) and press: 1. the floor between the feet, 2. the top of the head, 3. and 4. both shoulders. Fine-tune with the buttons or thumbsticks (right: move, left: width and belly height), then *Passt*. If the person moves: *Neu anpassen*. In the view, the thumbstick zooms the selected part.
+The person stands still, facing the viewer, arms slightly away from the body. Aim with the controller (or hand) and press: 1. the floor between the feet, 2. the top of the head, 3. and 4. both shoulders. Fine-tune with the buttons or thumbsticks (right: move, left: width and belly height), then *Passt*. If the person moves: *Neu anpassen*; *Abbrechen* brings the old fit back. Hold a fine-tuning button to repeat it. In the view, the thumbstick zooms the selected part. The board follows when the viewer walks around the person.
 
 ## Changing texts
 

@@ -75,3 +75,33 @@ test('every step gets at least seven seconds, so the food can be followed', () =
   seq.start();
   assert.equal(options.least, 7);
 });
+test('starting at a later step: for the step track and for going on', async () => {
+  const { said, seen, seq, finish } = setup();
+  seq.start(1);
+  assert.deepEqual([seq.index, said[0][0]], [1, 'schritt-zwei-einfach']);
+  seq.start(2);
+  await tick();
+  assert.deepEqual([seen, seq.index], [['zwei', 'drei'], 2]);
+  await finish();
+  assert.deepEqual([seen.at(-1), seq.index], [null, -1]);
+});
+test('tells a real end from being stopped', async () => {
+  const { seq, finish } = setup();
+  const ends = [];
+  seq.onStep((s, done) => { if (!s) ends.push(done); });
+  seq.start(2);
+  seq.stop();
+  seq.start(2);
+  await finish();
+  assert.deepEqual(ends, [false, true]);
+});
+test('a quiet journey, in which one step can still be read aloud', async () => {
+  const quiet = [];
+  let end;
+  const seq = createSequence(STEPS, 'einfach', { say: (k, t, o) => { quiet.push(o.silent); return new Promise(r => { end = r; }); }, stop() {}, progress: () => 0 }, { silent: true });
+  seq.start();
+  seq.start(0, { aloud: true });
+  end('done');
+  await tick();
+  assert.deepEqual(quiet, [true, false, true]);
+});

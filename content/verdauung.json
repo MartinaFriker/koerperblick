@@ -529,10 +529,25 @@
     "schulter1": "Ziele auf eine Schulter und drücke.",
     "schulter2": "Ziele jetzt auf die andere Schulter und drücke.",
     "fein": "Passt es? Du kannst das Bild noch verschieben. Drücke dann auf «Passt».",
-    "punkt-falsch": "Das passt noch nicht ganz. Versuche es nochmals.",
-    "fertig": "Tippe auf ein Körperteil oder auf den Infoknopf.",
     "verrutscht": "Das Bild ist verrutscht. Bitte passe es neu an.",
-    "essen": "Gib der Person etwas zu essen.",
-    "zum-mund": "Führe das Essen zum Mund."
+    "punkt-hoch": "Das war zu hoch.",
+    "punkt-tief": "Das war zu tief.",
+    "punkt-daneben": "Das war zu weit daneben.",
+    "punkt-nah": "Das war zu nah bei dir.",
+    "punkt-weit": "Das war zu weit weg.",
+    "punkt-boden": "Das war nicht auf dem Boden.",
+    "punkt-gleich": "Das war die gleiche Schulter.",
+    "bereit-brille": "Ziele auf ein Körperteil und drücke. Oder gib etwas zu essen.",
+    "bereit-bildschirm": "Tippe auf ein Körperteil oder gib etwas zu essen.",
+    "essen-brille": "Nimm etwas zu essen und führe es zum Mund.",
+    "essen-bildschirm": "Zieh das Essen zum Mund oder tippe darauf.",
+    "zum-mund": "Führe das Essen zum Mund.",
+    "ende": "Die Reise ist zu Ende. Schau sie nochmals an oder gib etwas anderes zu essen."
+  },
+  "tips": {
+    "maus": "Ziehen dreht die Figur. Das Mausrad vergrössert.",
+    "finger": "Ein Finger dreht die Figur. Zwei Finger vergrössern.",
+    "anpassen": "Steuerknüppel: rechts verschieben, links Breite und Bauchhöhe ändern.",
+    "zoom": "Steuerknüppel nach vorn: vergrössern."
   }
 }

@@ -51,9 +51,16 @@ const STEPS = {
 
 const UI = {
   start: 'Start', boden: 'Boden', kopf: 'Kopf', schulter1: 'Erste Schulter', schulter2: 'Zweite Schulter',
-  fein: 'Feinanpassung', 'punkt-falsch': 'Punkt stimmt nicht', fertig: 'Fertig', verrutscht: 'Ansicht verrutscht',
-  essen: 'Essen anbieten', 'zum-mund': 'Essen in der Hand',
+  fein: 'Feinanpassung', verrutscht: 'Ansicht verrutscht',
+  'punkt-hoch': 'Punkt zu hoch', 'punkt-tief': 'Punkt zu tief', 'punkt-daneben': 'Punkt daneben', 'punkt-nah': 'Punkt zu nah',
+  'punkt-weit': 'Punkt zu weit weg', 'punkt-boden': 'Nicht am Boden', 'punkt-gleich': 'Gleiche Schulter',
+  'bereit-brille': 'Bereit (Brille)', 'bereit-bildschirm': 'Bereit (Bildschirm)',
+  'essen-brille': 'Essen anbieten (Brille)', 'essen-bildschirm': 'Essen anbieten (Bildschirm)',
+  'zum-mund': 'Essen in der Hand', ende: 'Ende der Reise',
 };
+// Shown only, never spoken.
+const TIPS = { maus: 'Hinweis Maus', finger: 'Hinweis Finger', anpassen: 'Hinweis Anpassen', zoom: 'Hinweis Vergrössern' };
+const lines = titles => Object.fromEntries(Object.entries(titles).map(([key, title]) => [key, row(title)[0]]));
 
 const theme = {
   title: 'Verdauung',
@@ -70,7 +77,8 @@ const theme = {
     return { id, title, part, from, to, text: Object.fromEntries(LEVELS.map((l, i) => [l, texts[i]])) };
   }),
   foods: Object.entries(FOODS).map(([id, name]) => ({ id, name })),
-  ui: Object.fromEntries(Object.entries(UI).map(([key, title]) => [key, row(title)[0]])),
+  ui: lines(UI),
+  tips: lines(TIPS),
 };
 writeFileSync(new URL('content/verdauung.json', root), JSON.stringify(theme, null, 2) + '\n');
 console.log(`${theme.parts.length} parts, ${theme.steps.length} steps`);

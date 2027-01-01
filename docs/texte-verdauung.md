@@ -4,7 +4,7 @@ Entwurf zum Lesen und Korrigieren. Alles hier wird in der App **gesprochen** und
 
 ## 1. Der ganze Ablauf
 
-Das kommt beim Infoknopf, wenn kein Teil ausgewählt ist. Dazu wandert der Speisebrei durch den Körper.
+Das kommt, wenn die Person etwas zu essen bekommen hat. Dazu wandert das Essen durch den Körper.
 
 | Schritt | Einfach | Mittel | Genau |
 |---|---|---|---|
@@ -17,7 +17,7 @@ Das kommt beim Infoknopf, wenn kein Teil ausgewählt ist. Dazu wandert der Speis
 
 ## 2. Die einzelnen Teile
 
-Beim **Antippen** wird nur der Name gesprochen. Beim **Infoknopf** kommt die Erklärung. Ein Strich heisst: Auf dieser Stufe wird der Teil nicht einzeln beschriftet.
+Beim **Antippen** erscheinen Name und Erklärung als Text. Der **Lautsprecher** liest die Erklärung vor. Ein Strich heisst: Auf dieser Stufe wird der Teil nicht einzeln beschriftet.
 
 | Name | Einfach | Mittel | Genau |
 |---|---|---|---|
@@ -38,7 +38,7 @@ Beim **Antippen** wird nur der Name gesprochen. Beim **Infoknopf** kommt die Erk
 | **Enddarm** | Das ist der Enddarm. Hier wartet der Rest, bis du aufs WC gehst. | Im Enddarm sammelt sich der Kot. Dann spürst du, dass du aufs WC musst. | Der Enddarm ist der letzte Abschnitt des Darms. Er speichert den Kot kurze Zeit und meldet dem Gehirn, wenn er voll wird. |
 | **After** | – | Der After ist der Ausgang des Darms. Ein Muskel hält ihn geschlossen. | Der After ist der Ausgang des Darms. Zwei ringförmige Muskeln halten ihn geschlossen. Einen davon kannst du selbst steuern. |
 
-## 3. Anleitung in der Brille
+## 3. Anleitung
 
 Diese Sätze sind auf allen Stufen gleich.
 
@@ -50,10 +50,30 @@ Diese Sätze sind auf allen Stufen gleich.
 | Erste Schulter | Ziele auf eine Schulter und drücke. |
 | Zweite Schulter | Ziele jetzt auf die andere Schulter und drücke. |
 | Feinanpassung | Passt es? Du kannst das Bild noch verschieben. Drücke dann auf «Passt». |
-| Punkt stimmt nicht | Das passt noch nicht ganz. Versuche es nochmals. |
-| Fertig | Tippe auf ein Körperteil oder auf den Infoknopf. |
+| Punkt zu hoch | Das war zu hoch. |
+| Punkt zu tief | Das war zu tief. |
+| Punkt daneben | Das war zu weit daneben. |
+| Punkt zu nah | Das war zu nah bei dir. |
+| Punkt zu weit weg | Das war zu weit weg. |
+| Nicht am Boden | Das war nicht auf dem Boden. |
+| Gleiche Schulter | Das war die gleiche Schulter. |
+| Bereit (Brille) | Ziele auf ein Körperteil und drücke. Oder gib etwas zu essen. |
+| Bereit (Bildschirm) | Tippe auf ein Körperteil oder gib etwas zu essen. |
 | Ansicht verrutscht | Das Bild ist verrutscht. Bitte passe es neu an. |
-| Essen anbieten | Gib der Person etwas zu essen. |
+| Essen anbieten (Brille) | Nimm etwas zu essen und führe es zum Mund. |
+| Essen anbieten (Bildschirm) | Zieh das Essen zum Mund oder tippe darauf. |
 | Essen in der Hand | Führe das Essen zum Mund. |
+| Ende der Reise | Die Reise ist zu Ende. Schau sie nochmals an oder gib etwas anderes zu essen. |
 
-**Knöpfe:** Info · Pause · Weiter · Nochmals · Grösser · Kleiner · Zurück · Essen geben · Hineinschauen · Schliessen · Apfel · Brot · Banane · Passt · Neu anpassen · Beenden
+## 4. Kleine Hinweise
+
+Diese Sätze werden nur angezeigt, nicht gesprochen.
+
+| Wann | Text |
+|---|---|
+| Hinweis Maus | Ziehen dreht die Figur. Das Mausrad vergrössert. |
+| Hinweis Finger | Ein Finger dreht die Figur. Zwei Finger vergrössern. |
+| Hinweis Anpassen | Steuerknüppel: rechts verschieben, links Breite und Bauchhöhe ändern. |
+| Hinweis Vergrössern | Steuerknüppel nach vorn: vergrössern. |
+
+**Knöpfe:** Vorlesen · Pause · Weiter · Nochmals · Grösser · Kleiner · Zurück · Essen geben · Hineinschauen · Schliessen · Apfel · Brot · Banane · Passt · Neu anpassen · Abbrechen · Beenden

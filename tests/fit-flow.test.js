@@ -22,7 +22,7 @@ test('four aimed points lead to fine tuning, confirming finishes', () => {
   assert.ok(Math.abs(flow.fit.position[0] - 0.05) < 1e-6);
   flow.confirm();
   assert.equal(flow.state, 'fertig');
-  assert.deepEqual(said, ['start', 'kopf', 'schulter1', 'schulter2', 'fein', 'fertig']);
+  assert.deepEqual(said, ['start', 'kopf', 'schulter1', 'schulter2', 'fein', 'bereit-brille']);
 });
 
 test('an implausible point keeps the step and says so', () => {
@@ -30,7 +30,7 @@ test('an implausible point keeps the step and says so', () => {
   flow.begin();
   flow.point(to(GOOD[0]), VIEWER);
   flow.point(to([0, 0.3, -2]), VIEWER);
-  assert.deepEqual([flow.state, said.at(-1)], ['kopf', 'punkt-falsch']);
+  assert.deepEqual([flow.state, said.at(-1)], ['kopf', 'punkt-tief']);
   flow.point(to(GOOD[1]), VIEWER);
   assert.equal(flow.state, 'schulter1');
 });
@@ -39,7 +39,7 @@ test('aiming at the ceiling or away from the person changes nothing', () => {
   const { flow, said } = setup();
   flow.begin();
   flow.point({ origin: [0, 1.2, 0], direction: [0, 1, 0] }, VIEWER);
-  assert.deepEqual([flow.state, said.at(-1)], ['boden', 'punkt-falsch']);
+  assert.deepEqual([flow.state, said.at(-1)], ['boden', 'punkt-boden']);
   flow.point(to(GOOD[0]), VIEWER);
   flow.point({ origin: [0, 1.2, 0], direction: [0, 0, 1] }, VIEWER);
   assert.equal(flow.state, 'kopf');
@@ -82,4 +82,8 @@ test('the floor instruction follows the greeting and the "moved" message', () =>
   assert.equal(lineAfter('verrutscht', 'boden'), 'boden');
   assert.equal(lineAfter('start', 'kopf'), null);
   assert.equal(lineAfter('boden', 'boden'), null);
+});
+test('after an error the instruction for the same point comes again', () => {
+  assert.equal(lineAfter('punkt-hoch', 'kopf'), 'kopf');
+  assert.equal(lineAfter('punkt-gleich', 'schulter2'), 'schulter2');
 });

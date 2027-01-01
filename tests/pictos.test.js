@@ -16,5 +16,5 @@ test('pictos are complete drawings', () => {
     assert.ok(shapes.length > 0, name);
     for (const s of shapes) assert.ok(s.d.startsWith('M') && (s.fill || s.line), name);
   }
-  assert.match(pictoSvg('info'), /^<svg[^>]+aria-hidden="true".*<path .*<\/svg>$/);
+  assert.match(pictoSvg('speak'), /^<svg[^>]+aria-hidden="true".*<path .*<\/svg>$/);
 });

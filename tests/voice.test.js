@@ -187,3 +187,10 @@ test('the device voice: uses the German voice, reports the end, ignores stopped 
   assert.deepEqual(ends, [true]);
   assert.equal(createDeviceVoice(null), null);
 });
+test('a silent line only takes its reading time', async () => {
+  const device = fakeDevice(), ctx = fakeContext();
+  let loaded = 0;
+  const v = createVoice(ctx, async () => { loaded++; return { duration: 4 }; }, { ...quick, device });
+  assert.equal(await v.say('a', 'Magen', { silent: true }), 'done');
+  assert.deepEqual([loaded, device.log, ctx.sources.length], [0, [], 0]);
+});

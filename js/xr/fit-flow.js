@@ -27,7 +27,7 @@ export function createFitFlow(say) {
       say(state);
     },
     adjust(change) { if (state === 'fein') fit = adjustFit(fit, change); },
-    confirm() { if (state === 'fein') { state = 'fertig'; say('fertig'); } },
+    confirm() { if (state === 'fein') { state = 'fertig'; say('bereit-brille'); } },
     get state() { return state; },
     get fit() { return fit; },
     get marks() { return STEPS.map(s => points[s]).filter(Boolean); },
@@ -51,4 +51,7 @@ export function createGather(every) {
 }
 
 // The line that follows on its own once a line was spoken, or null.
-export const lineAfter = (key, state) => (['start', 'verrutscht'].includes(key) && state === 'boden' ? 'boden' : null);
+export const lineAfter = (key, state) => {
+  if (key.startsWith('punkt-')) return state; // what was wrong, then the same instruction again
+  return ['start', 'verrutscht'].includes(key) && state === 'boden' ? 'boden' : null;
+};

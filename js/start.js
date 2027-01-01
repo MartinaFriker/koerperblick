@@ -2,6 +2,7 @@
 import { parseSettings, serializeSettings } from './settings.js';
 import { createLoader, createVoice, createDeviceVoice } from './audio.js';
 import { addPictos } from './pictos.js';
+import { startError, headsetAddress } from './messages.js';
 
 const VOICE_FOLDER = 'assets/voice/platzhalter/';
 const $ = id => document.getElementById(id);
@@ -11,26 +12,33 @@ let settings = parseSettings(location.search);
 let arReady = false;
 let busy = false;
 
-function showMessage(text) {
-  message.textContent = text;
+function showMessage(text, offerScreen = false) {
+  message.querySelector('p').textContent = text;
+  $('onscreen').hidden = !offerScreen;
   message.hidden = !text;
 }
 
 function refresh() {
   form.elements.level.value = settings.level;
   form.elements.view.value = settings.view;
+  form.elements.sound.checked = settings.sound === 'auto';
   $('link').value = `${location.origin}${location.pathname}?${serializeSettings(settings)}`;
 }
 form.addEventListener('change', () => {
-  settings = { ...settings, level: form.elements.level.value, view: form.elements.view.value };
+  settings = { ...settings, level: form.elements.level.value, view: form.elements.view.value, sound: form.elements.sound.checked ? 'auto' : 'knopf' };
   refresh();
-  showMessage(settings.view !== 'bildschirm' && !arReady ? headsetHint() : '');
+  if (settings.view !== 'bildschirm' && !arReady) headsetHint(); else showMessage('');
 });
-const headsetHint = () => `Dafür brauchst du eine VR-Brille, zum Beispiel die Meta Quest 3. Öffne dort im Browser diese Seite: ${location.host}${location.pathname}`;
+const headsetHint = () => showMessage(`Dafür brauchst du eine VR-Brille, zum Beispiel die Meta Quest 3. Öffne dort im Browser diese Adresse, deine Auswahl ist schon dabei: ${headsetAddress(location, settings)}`, true);
+$('onscreen').addEventListener('click', () => { settings.view = 'bildschirm'; refresh(); start(); });
 
 $('copy').addEventListener('click', async () => {
   $('link').select();
-  try { await navigator.clipboard.writeText($('link').value); } catch { document.execCommand('copy'); }
+  let done = true;
+  try { await navigator.clipboard.writeText($('link').value); } catch { done = document.execCommand('copy'); }
+  $('copied').textContent = done ? 'Der Link ist kopiert.' : 'Das Kopieren ging nicht. Der Link ist markiert: Kopiere ihn von Hand.';
+  $('copy').textContent = done ? 'Kopiert' : 'Kopieren';
+  setTimeout(() => { $('copy').textContent = 'Kopieren'; if (done) $('copied').textContent = ''; }, 2500);
 });
 
 // Everything is loaded before the first tap, because the headset only starts
@@ -48,7 +56,7 @@ function load() {
 async function start() {
   if (busy) return;
   if (!assets) { showMessage(''); await load(); return; }
-  if (settings.view !== 'bildschirm' && !arReady) { showMessage(headsetHint()); return; }
+  if (settings.view !== 'bildschirm' && !arReady) { headsetHint(); return; }
   busy = true;
   showMessage('');
   const ctx = new AudioContext();
@@ -58,19 +66,22 @@ async function start() {
     if (settings.view === 'bildschirm') {
       $('home').hidden = true;
       $('stage').hidden = false;
+      history.pushState({ stage: true }, ''); // so that "back" leads to this page
       await modules.startFlat({ settings, assets, voice, stage: $('stage') });
     } else {
       await modules.startXR({ settings, assets, voice });
     }
   } catch (e) {
     console.error(e);
-    showMessage('Das hat nicht geklappt. Bitte tippe nochmals auf «Starten».');
+    showMessage(startError(e));
   } finally {
     voice.stop();
     ctx.close();
     $('stage').hidden = true;
     $('home').hidden = false;
     busy = false;
+    if (history.state?.stage) history.back(); // left by button: take the extra entry away again
+    startButton.focus({ preventScroll: true });
   }
 }
 startButton.addEventListener('click', start);

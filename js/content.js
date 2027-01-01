@@ -11,7 +11,6 @@ export const partText = (theme, id, level) => theme.parts.find(p => p.id === id)
 // Every sentence the app can speak; the key is also the file name.
 export function voiceLines(theme) {
   return [
-    ...theme.parts.map(p => ({ key: `name-${p.id}`, text: p.name })),
     ...theme.parts.flatMap(p => Object.entries(p.levels).map(([level, { text }]) => ({ key: `teil-${p.id}-${level}`, text }))),
     ...theme.steps.flatMap(s => Object.entries(s.text).map(([level, text]) => ({ key: `schritt-${s.id}-${level}`, text }))),
     ...Object.entries(theme.ui).map(([key, text]) => ({ key: `ui-${key}`, text })),

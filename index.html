@@ -36,12 +36,14 @@
         <label><input type="radio" name="view" value="bildschirm"><span data-picto="bildschirm"><b>Am Bildschirm</b>ohne Brille</span></label>
       </div>
     </fieldset>
+    <label class="switch"><input type="checkbox" name="sound"><span data-picto="speak"><b>Reise automatisch vorlesen</b>Ausgeschaltet liest nur der Lautsprecher-Knopf vor.</span></label>
   </form>
-  <p id="message" role="status" hidden></p>
+  <div id="message" role="status" hidden><p></p><button type="button" id="onscreen" hidden>Am Bildschirm starten</button></div>
   <button id="start" class="primary" disabled>Lädt …</button>
   <details>
     <summary>Link zu dieser Auswahl</summary>
-    <div class="linkrow"><input id="link" readonly aria-label="Link"><button type="button" id="copy">Kopieren</button></div>
+    <div class="linkrow"><input id="link" readonly aria-label="Link zu dieser Auswahl"><button type="button" id="copy">Kopieren</button></div>
+    <p id="copied" role="status"></p>
   </details>
   <footer>
     <p>3D-Modell der Organe: BodyParts3D, © The Database Center for Life Science licensed under
@@ -51,14 +53,19 @@
   </footer>
 </main>
 <div id="stage" hidden>
+  <nav id="parts" aria-label="Körperteile"></nav>
+  <p id="tip" hidden></p>
   <div id="bar">
-    <p id="caption" aria-live="polite"></p>
+    <div id="told">
+      <ol id="steps" aria-label="Schritte der Reise" hidden></ol>
+      <p id="caption" aria-live="polite"><b></b> <span></span></p>
+    </div>
     <div id="buttons">
-      <button data-do="info" data-picto="info" class="primary"><em>Info</em></button>
+      <button data-do="speak" data-picto="speak" class="primary"><em>Vorlesen</em></button>
       <button data-do="togglePause" data-picto="togglePause"><em>Pause</em></button>
       <button data-do="again" data-picto="again"><em>Nochmals</em></button>
       <button data-do="offer" data-picto="offer" class="food"><em>Essen geben</em></button>
-      <button data-do="toggleOpen" data-picto="toggleOpen"><em>Hineinschauen</em></button>
+      <button data-do="toggleOpen" data-picto="toggleOpen"><em>Hinein&shy;schauen</em></button>
       <button data-do="plus" data-picto="plus"><em>Grösser</em></button>
       <button data-do="minus" data-picto="minus"><em>Kleiner</em></button>
       <button data-do="back" data-picto="back"><em>Zurück</em></button>

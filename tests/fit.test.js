@@ -58,13 +58,20 @@ test('implausible points are refused, good ones accepted', () => {
   assert.equal(checkPoint('kopf', p.kopf, { ...v, boden: p.boden }), null);
   assert.equal(checkPoint('schulter1', p.schulter1, { ...v, boden: p.boden, kopf: p.kopf }), null);
   assert.equal(checkPoint('schulter2', p.schulter2, { ...v, ...p }), null);
-  const bad = 'punkt-falsch';
-  assert.equal(checkPoint('boden', null, v), bad);
-  assert.equal(checkPoint('boden', [0, 0, -9], v), bad, 'too far away');
-  assert.equal(checkPoint('kopf', [0, 0.4, -2], { ...v, boden: p.boden }), bad, 'far too small');
-  assert.equal(checkPoint('schulter1', [0.2, 1.6, -2], { ...v, boden: p.boden, kopf: p.kopf }), bad, 'above the head');
-  assert.equal(checkPoint('schulter2', p.schulter1, { ...v, ...p }), bad, 'same spot twice');
-  assert.equal(checkPoint('schulter2', [NaN, 1, 0], { ...v, ...p }), bad);
+  const body = { ...v, boden: p.boden, kopf: p.kopf }, all = { ...v, ...p };
+  const why = (kind, point, known) => checkPoint(kind, point, known);
+  assert.equal(why('boden', null, v), 'punkt-boden');
+  assert.equal(why('boden', [0, 0, -9], v), 'punkt-weit');
+  assert.equal(why('boden', [0, 0, -0.3], v), 'punkt-nah');
+  assert.equal(why('kopf', [0, 0.4, -2], body), 'punkt-tief');
+  assert.equal(why('kopf', [0, 2.6, -2], body), 'punkt-hoch');
+  assert.equal(why('kopf', [0.7, 1.5, -2], body), 'punkt-daneben');
+  assert.equal(why('kopf', null, body), 'punkt-daneben');
+  assert.equal(why('schulter1', [0.2, 1.6, -2], body), 'punkt-hoch');
+  assert.equal(why('schulter1', [0.2, 0.8, -2], body), 'punkt-tief');
+  assert.equal(why('schulter2', p.schulter1, all), 'punkt-gleich');
+  assert.equal(why('schulter2', [0.165, 1.08, -2], all), 'punkt-tief', 'lower than the first shoulder');
+  assert.equal(why('schulter2', [NaN, 1, 0], all), 'punkt-daneben');
 });
 
 test('fine adjustment moves, turns and resizes within limits', () => {

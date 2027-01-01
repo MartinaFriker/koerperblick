@@ -12,20 +12,28 @@ export function createPointers(renderer, scene, { onSelect, onGrab, onRelease })
     object.add(line, end);
     const p = { object, line, end, source: null, raycaster: new THREE.Raycaster() };
     object.addEventListener('connected', e => { p.source = e.data; });
-    object.addEventListener('disconnected', () => { onRelease(p); p.source = null; });
-    object.addEventListener('selectstart', () => { p.aim(); p.carrying = !!onGrab(p); });
+    object.addEventListener('disconnected', () => { onRelease(p); p.source = null; p.pressed = false; });
+    object.addEventListener('selectstart', () => { p.aim(); p.pressed = true; p.carrying = !!onGrab(p); });
     object.addEventListener('select', () => {
       p.source?.gamepad?.hapticActuators?.[0]?.pulse?.(0.3, 30);
       p.aim();
       if (!p.carrying) onSelect(p); // letting go of something is not a tap
     });
     // Comes after "select", also when the press was broken off.
-    object.addEventListener('selectend', () => { p.aim(); onRelease(p); p.carrying = false; });
+    object.addEventListener('selectend', () => { p.aim(); onRelease(p); p.carrying = p.pressed = false; });
     p.aim = () => {
       object.updateWorldMatrix(true, false);
       p.raycaster.ray.origin.setFromMatrixPosition(object.matrixWorld);
       p.raycaster.ray.direction.set(0, 0, -1).transformDirection(object.matrixWorld);
       return { origin: p.raycaster.ray.origin.toArray(), direction: p.raycaster.ray.direction.toArray() };
+    };
+    // How fast the hand turns (radians per second, smoothed): tells which hand is in use.
+    p.speed = 0;
+    const last = new THREE.Vector3();
+    p.measure = dt => {
+      const { direction } = p.raycaster.ray;
+      if (dt > 0) p.speed += (last.angleTo(direction) / dt - p.speed) * Math.min(1, dt * 5);
+      last.copy(direction);
     };
     p.setLength = d => { line.scale.z = d; end.position.z = -d; };
     // Thumbstick [x, y], with a dead zone; [0, 0] for hands.

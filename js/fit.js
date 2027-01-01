@@ -6,7 +6,6 @@
 export const MODEL = { hip: 0.878, shoulder: 1.438, chin: 1.503, top: 1.719, shoulderWidth: 0.4 };
 const HEAD = MODEL.top - MODEL.shoulder;
 const HIP_RATIO = 0.611; // hip height as a share of the shoulder height
-const WRONG = 'punkt-falsch';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const flatDist = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
@@ -27,26 +26,23 @@ export function rayToPlane({ origin, direction }, floorPoint, viewer) {
   return t > 0 ? origin.map((o, i) => o + direction[i] * t) : null;
 }
 
-// Null if the point is plausible, otherwise the key of the hint to speak.
+// Null if the point is plausible, otherwise the key of the line that says what is wrong.
 export function checkPoint(kind, point, { viewer, boden, kopf, schulter1 }) {
-  if (!isPoint(point)) return WRONG;
-  let ok = true;
   if (kind === 'boden') {
+    if (!isPoint(point)) return 'punkt-boden';
     const d = flatDist(point, viewer);
-    ok = d >= 0.5 && d <= 5;
-  } else {
-    const height = (kind === 'kopf' ? point : kopf)[1] - boden[1];
-    if (kind === 'kopf') ok = height >= 0.9 && height <= 2.1 && flatDist(point, boden) <= 0.4;
-    else {
-      const share = (point[1] - boden[1]) / height;
-      ok = share >= 0.7 && share <= 0.9 && flatDist(point, boden) <= 0.5;
-      if (ok && kind === 'schulter2') {
-        const width = flatDist(point, schulter1);
-        ok = width >= 0.2 && width <= 0.6 && Math.abs(point[1] - schulter1[1]) <= 0.12;
-      }
-    }
+    return d < 0.5 ? 'punkt-nah' : d > 5 ? 'punkt-weit' : null;
   }
-  return ok ? null : WRONG;
+  if (!isPoint(point)) return 'punkt-daneben';
+  const within = (v, low, high) => (v < low ? 'punkt-tief' : v > high ? 'punkt-hoch' : null);
+  const aside = reach => (flatDist(point, boden) > reach ? 'punkt-daneben' : null);
+  const height = point[1] - boden[1];
+  if (kind === 'kopf') return within(height, 0.9, 2.1) ?? aside(0.4);
+  const problem = within(height / (kopf[1] - boden[1]), 0.7, 0.9) ?? aside(0.5);
+  if (problem || kind === 'schulter1') return problem;
+  const width = flatDist(point, schulter1);
+  if (width < 0.2) return 'punkt-gleich';
+  return width > 0.6 ? 'punkt-daneben' : within(point[1] - schulter1[1], -0.12, 0.12);
 }
 
 export function makeFit({ boden, kopf, schulter1, schulter2, viewer }) {

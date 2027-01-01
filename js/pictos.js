@@ -13,7 +13,7 @@ const eye = [area('M4 24C12 11 36 11 44 24C36 37 12 37 4 24z', '#fff'), line('M4
 
 export const PICTOS = {
   // speaking
-  info: [area('M5 18h8l11-9v30l-11-9H5z'), line('M30 17q5 7 0 14', 4, SEA), line('M36 11q10 13 0 26', 4, SEA)],
+  speak: [area('M5 18h8l11-9v30l-11-9H5z'), line('M30 17q5 7 0 14', 4, SEA), line('M36 11q10 13 0 26', 4, SEA)],
   togglePause: [area('M12 8h8v32h-8zM28 8h8v32h-8z')],
   weiterspielen: [area('M13 7L40 24L13 41z')],
   again: [line('M38 15A17 17 0 1 0 41 27', 5), area('M42 5v15H27z')],
@@ -32,6 +32,7 @@ export const PICTOS = {
   banane: [area('M9 7l5-2c1 15 11 25 28 26l1 5C24 46 5 32 9 7z', '#ffd43b'), line('M13 9c1 16 12 26 28 25', 2, '#c79a12'), area('M9 7l5-2 0-3h-5z', '#6b4a1c')],
   // leaving and fitting
   leave: [line('M12 12L36 36M36 12L12 36', 6, RED)],
+  cancel: [line('M22 9L8 23l14 14M9 23h22q10 0 10 14', 6)],
   refit: [...person(24, 0.95), line('M4 15V4h11M44 15V4H33M4 33v11h11M44 33v11H33', 3.5)],
   confirm: [line('M7 26l12 12L42 10', 7, '#2e9e4f')],
   links: [line('M22 10L8 24l14 14M9 24h32', 6)],

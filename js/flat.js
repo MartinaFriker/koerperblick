@@ -3,58 +3,113 @@
 import * as THREE from 'three';
 import { createBodyView } from './body.js';
 import { createController } from './controller.js';
+import { partsFor } from './content.js';
 import { defaultFit } from './fit.js';
+import { frameBody, isTap } from './framing.js';
 import { addLights } from './scene.js';
 import { setPicto, pictoSvg } from './pictos.js';
 
-const TOP = 1.76, BOTTOM = 0.72, WIDTH = 1.5; // the part of the body that must be visible, metres
+const TOP = 1.76, BOTTOM = 0.72; // the part of the body that must be visible, metres
+const WIDE = 1.5, NARROW = 0.94; // room for body and labels: normal, and on an upright phone
+const LABEL = 22; // smallest height of a label, pixels
+const NEAR = [[0, 0], [0, -14], [0, 14], [-14, 0], [14, 0]]; // a finger may miss by this much
 
 export function startFlat({ settings, assets, voice, stage }) {
   return new Promise(resolve => {
-    const caption = stage.querySelector('#caption');
+    const caption = stage.querySelector('#caption'), steps = stage.querySelector('#steps'), list = stage.querySelector('#parts');
+    const bar = stage.querySelector('#bar'), told = stage.querySelector('#told'), tip = stage.querySelector('#tip');
     const button = name => stage.querySelector(`[data-do="${name}"]`);
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const sideways = matchMedia('(max-height: 500px) and (min-aspect-ratio: 4/3)'); // as in style.css
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    stage.prepend(renderer.domElement);
+    const canvas = renderer.domElement;
+    canvas.setAttribute('role', 'img');
+    canvas.setAttribute('aria-label', 'Figur mit den Organen der Verdauung. Die Liste der Körperteile folgt.');
+    stage.prepend(canvas);
     const scene = new THREE.Scene();
     addLights(scene);
     const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
-    const view = createBodyView({ ...assets, level: settings.level, look: 'glas' });
+    const view = createBodyView({ ...assets, level: settings.level, look: 'glas', calm });
     let turn = 0;
     const placed = () => view.setFit(defaultFit([0, 0, 0], turn, view.top));
     placed();
     scene.add(view.group);
+
+    list.replaceChildren(...partsFor(assets.theme, settings.level).map(p => {
+      const b = document.createElement('button');
+      b.textContent = p.name;
+      b.dataset.part = p.id;
+      return b;
+    }));
+    steps.replaceChildren(...assets.theme.steps.map((s, i) => {
+      const li = document.createElement('li');
+      li.innerHTML = `<button data-step="${i}" aria-label="Schritt ${i + 1}: ${s.title}"><i>${i + 1}</i><em>${s.title}</em></button>`;
+      return li;
+    }));
+
+    // Only touch what changes: a screen reader reads the text again otherwise.
+    const write = (element, text) => { if (element.textContent !== text) element.textContent = text; };
+    let now = {};
     const controller = createController({
-      view, voice, theme: assets.theme, level: settings.level,
+      view, voice, theme: assets.theme, level: settings.level, aloud: settings.sound === 'auto',
       onChange(s) {
-        caption.textContent = s.caption || s.name || '';
-        setPicto(button('togglePause'), s.paused ? 'weiterspielen' : 'togglePause', s.paused ? 'Weiter' : 'Pause');
-        setPicto(button('toggleOpen'), s.open ? 'close' : 'toggleOpen', s.open ? 'Schliessen' : 'Hineinschauen');
-        button('toggleOpen').disabled = !s.canOpen;
+        const before = now;
+        now = s;
+        write(caption.querySelector('b'), s.name ?? '');
+        write(caption.querySelector('span'), s.caption);
+        if (before.caption !== s.caption) caption.scrollTop = 0;
+        const waiting = s.paused || (s.held && !s.speaking);
+        setPicto(button('togglePause'), waiting ? 'weiterspielen' : 'togglePause', waiting ? 'Weiter' : 'Pause');
+        setPicto(button('toggleOpen'), s.open ? 'close' : 'toggleOpen', s.open ? 'Schliessen' : 'Hinein\u00adschauen');
+        const focus = document.activeElement;
         stage.querySelector('#buttons').hidden = s.feeding;
         stage.querySelector('#foods').hidden = !s.feeding;
-        button('togglePause').disabled = !s.speaking;
+        button('toggleOpen').disabled = !s.canOpen;
+        button('togglePause').disabled = !s.speaking && !s.held;
+        button('again').disabled = !s.canAgain;
         button('plus').disabled = !s.canZoom || s.scale >= 4;
         button('minus').disabled = s.scale <= 1;
-        button('back').disabled = !s.canZoom;
+        button('back').disabled = !s.canBack;
+        steps.hidden = s.step === null || s.feeding;
+        if (!steps.hidden) tip.hidden = true;
+        steps.querySelectorAll('button').forEach((b, i) => { if (i === s.step && !s.finished) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+        list.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.part === s.selected));
+        // Keep the keyboard where the action is.
+        if (s.feeding !== before.feeding && before.caption) stage.querySelector(s.feeding ? '[data-food]' : '[data-do="speak"]').focus({ preventScroll: true });
+        else if (focus?.disabled) button('speak').focus({ preventScroll: true });
       },
     });
 
-    let distance = 3;
+    // The camera moves softly to where the body fits between texts and buttons.
+    let w = 1, h = 1, lowest = Infinity, seen = null;
     function resize() {
-      const { clientWidth: w, clientHeight: h } = stage;
+      ({ clientWidth: w, clientHeight: h } = stage);
+      lowest = Infinity;
+      seen = null;
       renderer.setPixelRatio(Math.min(2, devicePixelRatio));
       renderer.setSize(w, h);
       camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+    }
+    function frame(dt) {
+      const at = bar.getBoundingClientRect(), box = stage.getBoundingClientRect();
+      let free;
+      if (sideways.matches) {
+        const right = [...stage.querySelectorAll('#buttons, #foods')].find(e => !e.hidden).getBoundingClientRect();
+        free = [told.getBoundingClientRect().right - box.left + 4, 6, right.left - box.left - 4, h - 6];
+      } else {
+        lowest = Math.min(lowest, at.top - box.top - 8); // the longest text so far, so the body does not jump about
+        const top = tip.hidden || w > 560 ? 10 : tip.getBoundingClientRect().bottom - box.top + 4;
+        free = [0, top, w, Math.max(h * 0.4, lowest)];
+      }
       const slope = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-      // The buttons cover the lower edge: keep that share free.
-      const free = 1 - Math.min(0.35, (stage.querySelector('#buttons').offsetHeight + 90) / h);
-      distance = Math.max((TOP - BOTTOM) / free / slope, WIDTH / (slope * camera.aspect));
-      const span = distance * slope;
-      camera.position.set(0, TOP + 0.02 - span / 2, distance);
-      if (span > (TOP - BOTTOM) / free) camera.position.y = (TOP + BOTTOM) / 2 - 0.12 * span;
-      camera.lookAt(0, camera.position.y, 0);
-      view.setLabelLimit((span * camera.aspect) / 2 - 0.03);
+      const goal = frameBody({ w, h, free, slope, top: TOP, bottom: BOTTOM, width: free[2] - free[0] < 560 ? NARROW : WIDE, focus: view.focus });
+      const next = [goal.distance, goal.y, ...goal.offset];
+      seen = seen && !calm ? seen.map((v, i) => v + (next[i] - v) * (1 - Math.exp(-dt * 6))) : next;
+      camera.position.set(0, seen[1], seen[0]);
+      camera.rotation.set(0, 0, 0);
+      camera.setViewOffset(w, h, seen[2], seen[3], w, h); // also updates the projection
+      view.setLabelLimit((free[2] - free[0]) / 2 / goal.perMetre - 0.02);
+      view.setLabelSize(LABEL / goal.perMetre);
     }
     resize();
 
@@ -62,41 +117,58 @@ export function startFlat({ settings, assets, voice, stage }) {
     const events = new AbortController();
     const on = (target, type, f, options) => target.addEventListener(type, f, { signal: events.signal, ...options });
     const pointers = new Map();
-    let moved = 0, pinch = 0;
+    let dragged = false, pinch = 0;
     const gap = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
-    const canvas = renderer.domElement;
     const raycaster = new THREE.Raycaster();
+    // The part at a place on the page; for fingers also right beside it.
+    function partAt(x, y, type) {
+      const box = canvas.getBoundingClientRect();
+      for (const [dx, dy] of type === 'mouse' ? NEAR.slice(0, 1) : NEAR) {
+        raycaster.setFromCamera(new THREE.Vector2(((x + dx - box.left) / box.width) * 2 - 1, 1 - ((y + dy - box.top) / box.height) * 2), camera);
+        const hit = view.pick(raycaster);
+        if (hit) return hit.id;
+      }
+      return null;
+    }
+    const tipOver = () => { tip.hidden = true; };
+    // With nothing chosen, zooming takes the part under mouse or fingers.
+    function zoomAt(factor, x, y, type) {
+      if (!now.canZoom && factor > 1) { const id = partAt(x, y, type); if (id) controller.tap(id); }
+      controller.zoomBy(factor);
+      tipOver();
+    }
     on(canvas, 'pointerdown', e => {
       canvas.setPointerCapture(e.pointerId);
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.size === 1) moved = 0; else { moved = 99; pinch = gap(); }
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY, from: [e.clientX, e.clientY] });
+      if (pointers.size === 1) dragged = false; else { dragged = true; pinch = gap(); }
     });
     on(canvas, 'pointermove', e => {
       const p = pointers.get(e.pointerId);
       if (!p) return;
-      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      const dx = e.clientX - p.x;
       p.x = e.clientX; p.y = e.clientY;
       if (pointers.size === 2) {
-        const now = gap();
-        if (pinch > 0) controller.zoomBy(now / pinch);
-        pinch = now;
+        const wide = gap(), [a, b] = [...pointers.values()];
+        if (pinch > 0) zoomAt(wide / pinch, (a.x + b.x) / 2, (a.y + b.y) / 2, e.pointerType);
+        pinch = wide;
         return;
       }
-      moved += Math.hypot(dx, dy);
-      if (moved > 8) { turn += dx * 0.008; placed(); }
+      if (!isTap(Math.hypot(p.x - p.from[0], p.y - p.from[1]), e.pointerType)) dragged = true;
+      if (dragged) { turn += dx * 0.008; placed(); tipOver(); }
     });
     const release = e => {
-      if (pointers.delete(e.pointerId) && e.type === 'pointerup' && pointers.size === 0 && moved <= 8) {
-        const box = canvas.getBoundingClientRect();
-        raycaster.setFromCamera(new THREE.Vector2(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2), camera);
-        controller.tap(view.pick(raycaster)?.id ?? null);
-      }
+      if (pointers.delete(e.pointerId) && e.type === 'pointerup' && pointers.size === 0 && !dragged) controller.tap(partAt(e.clientX, e.clientY, e.pointerType));
     };
     on(canvas, 'pointerup', release);
     on(canvas, 'pointercancel', release);
-    on(canvas, 'wheel', e => { e.preventDefault(); controller.zoomBy(Math.exp(-e.deltaY * 0.0015)); }, { passive: false });
+    on(canvas, 'wheel', e => { e.preventDefault(); zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY, 'mouse'); }, { passive: false });
     on(window, 'resize', resize);
-    on(window, 'keydown', e => { if (e.key === 'Escape') leave(); });
+    on(window, 'keydown', e => {
+      if (e.key === 'Escape') { if (now.canBack) controller.back(); else leave(); } // one level at a time
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { turn += e.key === 'ArrowLeft' ? -0.2 : 0.2; placed(); tipOver(); } else return;
+      e.preventDefault();
+    });
+    on(window, 'popstate', () => leave()); // the browser's back button or gesture
     on(document, 'visibilitychange', () => { if (document.hidden) controller.hold(); });
 
     // --- giving food: drag it to the mouth, or just tap it ---
@@ -110,7 +182,7 @@ export function startFlat({ settings, assets, voice, stage }) {
     async function fly(ghost, [x, y], size) {
       const from = { left: ghost.style.left, top: ghost.style.top, transform: 'scale(1)' };
       const to = { left: `${x}px`, top: `${y}px`, transform: `scale(${size})` };
-      await ghost.animate([from, to], { duration: 450, easing: 'ease-in-out' }).finished.catch(() => {});
+      await ghost.animate([from, to], { duration: calm ? 0 : 450, easing: 'ease-in-out' }).finished.catch(() => {});
       ghost.remove();
       flying = null;
     }
@@ -142,18 +214,28 @@ export function startFlat({ settings, assets, voice, stage }) {
     }
 
     const actions = { ...controller, plus: () => controller.zoomBy(1.4), minus: () => controller.zoomBy(1 / 1.4), leave };
-    on(stage, 'click', e => { const name = e.target.closest?.('[data-do]')?.dataset.do; if (name) actions[name](); });
+    on(stage, 'click', e => {
+      const { do: name, step, part } = e.target.closest?.('button')?.dataset ?? {};
+      if (name) actions[name]();
+      else if (step) controller.goTo(Number(step));
+      else if (part) controller.tap(part);
+    });
 
     let before = performance.now();
-    renderer.setAnimationLoop(now => {
-      const dt = Math.min(0.1, (now - before) / 1000);
-      before = now;
+    renderer.setAnimationLoop(time => {
+      const dt = Math.min(0.1, (time - before) / 1000);
+      before = time;
+      frame(dt);
       view.update(dt, camera, controller.progress()?.t ?? 0);
       renderer.render(scene, camera);
     });
-    controller.close(); // sets the first button states
+    controller.close(); // sets the first texts and button states
+    tip.textContent = assets.theme.tips[matchMedia('(pointer: coarse)').matches ? 'finger' : 'maus'];
+    tip.hidden = false;
+    button('speak').focus({ preventScroll: true });
 
     function leave() {
+      if (events.signal.aborted) return;
       events.abort();
       controller.close();
       dragging?.abort();

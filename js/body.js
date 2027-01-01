@@ -19,11 +19,11 @@ const INNER = {
   blinddarm: '#e6b3d6', dickdarm: '#f3b8cf', enddarm: '#dca6d8',
 };
 // Meshes that open together with the part of a step, if they are parts of their own.
-const ALONG = { duenndarm: ['zwoelffingerdarm'], dickdarm: ['blinddarm'] };
+const ALONG = { duenndarm: ['zwoelffingerdarm'], dickdarm: ['blinddarm'], enddarm: ['after'] };
 // Where the label line ends, for parts whose middle is not on the part itself (model metres).
 const POINTS = { dickdarm: [-0.1, 1.05, 0.035], enddarm: [0.004, 0.862, -0.02], magenschleimhaut: [0.075, 1.16, 0.045] };
 const PALE = 0.12, COVERING = 0.2, WAITING = 0.3;
-const LABEL_HEIGHT = 0.052, LABEL_STEP = 0.066, LABEL_SIDE = 0.36;
+const LABEL_HEIGHT = 0.052, LABEL_GAP = 1.27, LABEL_SIDE = 0.36;
 const GRAINS = 28, SPARKS = 48;
 
 const ease = (from, to, dt, speed = 7) => from + (to - from) * (1 - Math.exp(-dt * speed));
@@ -95,7 +95,8 @@ function figureMaterial(look) {
   });
 }
 
-export function createBodyView({ organs, figure, path, theme, level, look }) {
+// calm: the device asks for less motion, so nothing pulses or ripples.
+export function createBodyView({ organs, figure, path, theme, level, look, calm = false }) {
   const parts = partsFor(theme, level);
   const group = new THREE.Group();
   const disposables = [];
@@ -209,7 +210,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
   let turnCut = false; // choose the side of the opening again
   const cut = new THREE.Vector3(0, 0, 1);
 
-  let labelLimit = Infinity;
+  let labelLimit = Infinity, labelHeight = LABEL_HEIGHT;
 
   function stretch() {
     for (const { geometry, base: source } of shapes) {
@@ -271,15 +272,18 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     ray.far = Infinity;
   }
 
+  // The last step names the exit too, because its text does.
+  const isExit = id => step?.id === 'ausscheiden' && id === 'after';
+
   function placeLabels(eye) {
     const right = new THREE.Vector3(eye.z, 0, -eye.x).normalize(); // viewer's right in body space
-    const shown = parts.filter(p => (zoomState.scale > 1 ? zoomState.group.has(p.id) : true) && !(step && step.part[level] !== p.id));
+    const shown = parts.filter(p => (zoomState.scale > 1 ? zoomState.group.has(p.id) : true) && (!step || step.part[level] === p.id || isExit(p.id)));
     const angle = Math.atan2(eye.x, eye.z);
     const key = shown.map(p => p.id).join() + zoomState.scale.toFixed(1);
     if (key !== layoutKey || layoutAngle === null || Math.abs(Math.atan2(Math.sin(angle - layoutAngle), Math.cos(angle - layoutAngle))) > 0.4) {
       layoutKey = key;
       layoutAngle = angle;
-      const placed = layoutLabels(shown.map(p => ({ id: p.id, x: points.get(p.id).dot(right), y: anchorOf(p.id, v, zoomState.scale).y })), LABEL_STEP);
+      const placed = layoutLabels(shown.map(p => ({ id: p.id, x: points.get(p.id).dot(right), y: anchorOf(p.id, v, zoomState.scale).y })), labelHeight * LABEL_GAP);
       for (const l of labels.values()) l.mesh.visible = false;
       for (const q of placed) {
         const l = labels.get(q.id);
@@ -293,12 +297,12 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     const extra = zoomState.scale > 1 ? 0.12 * (scale - 1) / 3 : 0;
     for (const [id, l] of labels) {
       if (!l.mesh.visible) continue;
-      const width = LABEL_HEIGHT * l.aspect, on = id === selected;
+      const width = labelHeight * l.aspect, on = id === selected;
       const grow = on ? 1.25 : 1;
       l.target.copy(right).multiplyScalar(l.side * labelCentre(LABEL_SIDE * Math.max(0.7, fit.widthScale) + extra, width * grow, labelLimit));
-      l.target.y = step && zoomState.scale > 1 ? pivot.y : l.y;
+      l.target.y = step && zoomState.scale > 1 ? pivot.y - (isExit(id) ? labelHeight * LABEL_GAP : 0) : l.y;
       l.mesh.position.copy(l.target);
-      l.mesh.scale.set(width * grow, LABEL_HEIGHT * grow, 1);
+      l.mesh.scale.set(width * grow, labelHeight * grow, 1);
       l.mesh.lookAt(group.localToWorld(w.copy(eye)));
       l.mesh.material.color.set(on ? '#ffe46b' : '#ffffff');
       l.mesh.material.opacity = selected && !on ? 0.6 : 1;
@@ -314,7 +318,7 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
   // Where a part's centre is right now, including the zoom.
   // On an enlarged journey the label points at the food instead.
   function anchorOf(id, out, s) {
-    if (step && zoomState.scale > 1) return out.copy(pivotGoal).sub(pivot).multiplyScalar(s).add(pivot);
+    if (step && zoomState.scale > 1 && !isExit(id)) return out.copy(pivotGoal).sub(pivot).multiplyScalar(s).add(pivot);
     out.copy(points.get(id));
     if (scaledGroup.has(id)) out.sub(pivot).multiplyScalar(s).add(pivot);
     return out;
@@ -381,6 +385,10 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
     },
     // Half of the width that can be seen, so that labels are not cut off.
     setLabelLimit(limit) { labelLimit = limit; },
+    // Smallest height of a label in metres, so that it stays readable on small screens.
+    setLabelSize(least) { const next = Math.max(LABEL_HEIGHT, least); if (Math.abs(next - labelHeight) > 0.001) { labelHeight = next; layoutKey = ''; } },
+    // Height and size of what is enlarged right now.
+    get focus() { return { y: pivot.y, scale }; },
     select(id) {
       if (id === selected) return;
       selected = id;
@@ -436,10 +444,10 @@ export function createBodyView({ organs, figure, path, theme, level, look }) {
           mat.opacity = ease(mat.opacity, goal, dt);
           m.renderOrder = goal > 0.5 ? 1 : 2; // see-through parts are drawn over the solid ones
           mat.emissive.set(id === selected ? mat.color : '#000000');
-          mat.emissiveIntensity = id === selected ? 0.28 + 0.12 * Math.sin(time * 4) : 0;
+          mat.emissiveIntensity = id === selected ? 0.28 + (calm ? 0.06 : 0.12 * Math.sin(time * 4)) : 0;
           const u = mat.userData.uniforms, inner = m.userData.inner;
           if (u) {
-            u.uWave.value = ease(u.uWave.value, working ? (id === 'magen' ? 0.006 : 0.0018) : 0, dt);
+            u.uWave.value = ease(u.uWave.value, working && !calm ? (id === 'magen' ? 0.006 : 0.0018) : 0, dt);
             u.uTime.value = time;
           }
           if (inner) {
