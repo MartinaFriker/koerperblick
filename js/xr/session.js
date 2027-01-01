@@ -112,7 +112,7 @@ export async function startXR({ settings, assets, voice }) {
           [speak, { do: 'togglePause', picto: waiting ? 'weiterspielen' : 'togglePause', label: waiting ? 'Weiter' : 'Pause', on: !!(s.speaking || s.held) }, { do: 'again', label: 'Nochmals', on: !!s.canAgain }],
           [{ do: 'offer', label: 'Essen geben' }, { do: 'toggleOpen', picto: s.open ? 'close' : 'toggleOpen', label: s.open ? 'Schliessen' : 'Hineinschauen', on: !!s.canOpen }],
           [{ do: 'plus', label: 'Grösser', on: !!s.canZoom && s.scale < 4 }, { do: 'minus', label: 'Kleiner', on: s.scale > 1 }, back],
-          s.step === null ? [] : theme.steps.map((step, i) => ({ do: `schritt${i}`, number: i + 1, label: step.title, main: i === s.step && !s.finished })),
+          s.step === null ? [] : theme.steps.map((_, i) => ({ do: `schritt${i}`, number: i + 1, main: i === s.step && !s.finished })),
           [{ do: 'refit', label: onPerson ? 'Neu anpassen' : 'Neu hinstellen' }, leave],
         ]);
       } else {
@@ -125,7 +125,7 @@ export async function startXR({ settings, assets, voice }) {
           [{ do: 'drehenlinks', label: 'nach links drehen' }, { do: 'drehenrechts', label: 'nach rechts drehen' }],
           [{ do: 'confirm', label: 'Passt', main: true }],
           [{ do: 'refit', label: 'Von vorne' }, ...cancel, leave],
-        ] : [[speak], [{ do: 'refit', label: 'Von vorne' }, ...cancel, leave]]);
+        ] : [[null, speak, null], [{ do: 'refit', label: 'Von vorne' }, ...cancel, leave]]);
       }
     }
 

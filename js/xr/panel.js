@@ -86,7 +86,8 @@ export function createPanel() {
             if (!spec.number) drawPicto(c, spec.picto ?? spec.do, w / 2 - 56, 14, 112);
             c.fillStyle = '#14263a';
             c.textAlign = 'center'; c.textBaseline = 'middle';
-            if (spec.number) { c.font = `700 84px ${FONT}`; c.fillText(spec.number, w / 2, 76); }
+            // Six steps in a row: a name would be too small to read, it stands above the text.
+            if (spec.number) { c.font = `700 100px ${FONT}`; c.fillText(spec.number, w / 2, ROW / 2 + 4); return; }
             let size = 48;
             do { size -= 2; c.font = `700 ${size}px ${FONT}`; } while (c.measureText(spec.label).width > w - 24 && size > 20);
             c.fillText(spec.label, w / 2, 153);
