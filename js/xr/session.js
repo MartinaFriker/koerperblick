@@ -214,7 +214,7 @@ export async function startXR({ settings, assets, voice }) {
 
     const { pointers, dispose } = createPointers(renderer, scene, {
       onGrab: p => mode === 'ansehen' && !panel.pick(p.raycaster) && meal.grab(p),
-      onRelease: p => meal.release(p, p.aim()),
+      onRelease: p => { meal.release(p, p.aim()); repeat.release(); }, // also when a press was broken off
       onSelect,
     });
     function onSelect(p) {
