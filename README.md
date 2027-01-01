@@ -46,3 +46,7 @@ No build step for the app. Serve the folder, e.g. `python3 -m http.server 8648`;
 - Is the picture smooth (72 frames per second), also on *Genau*?
 - Are labels and board readable? Does it work with bare hands?
 - Take the headset off during the process and put it on again; re-centre the view.
+
+## Libraries
+
+Three.js 0.169.0 and IWER (only for `&emulate=1`) lie in `vendor/`. The app loads nothing from other servers; `tests/privacy.test.js` watches over this.
