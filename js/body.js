@@ -23,7 +23,7 @@ const ALONG = { duenndarm: ['zwoelffingerdarm'], dickdarm: ['blinddarm'], enddar
 // Where the label line ends, for parts whose middle is not on the part itself (model metres).
 const POINTS = { dickdarm: [-0.1, 1.05, 0.035], enddarm: [0.004, 0.862, -0.02], magenschleimhaut: [0.075, 1.16, 0.045] };
 const PALE = 0.12, COVERING = 0.2, WAITING = 0.3;
-const LABEL_HEIGHT = 0.052, LABEL_GAP = 1.27, LABEL_SIDE = 0.36;
+const LABEL_HEIGHT = 0.052, LABEL_GAP = 1.27, LABEL_SIDE = 0.36, NEAR_SIDE = 0.28;
 const GRAINS = 28, SPARKS = 48;
 
 const ease = (from, to, dt, speed = 7) => from + (to - from) * (1 - Math.exp(-dt * speed));
@@ -78,7 +78,7 @@ function organMaterial(color, side = THREE.FrontSide, outer = null) {
 
 // look 'glas': a light glass figure. look 'fenster': only a soft dark window in
 // the trunk and head of a real person, so the organs seem to be inside.
-function figureMaterial(look) {
+export function figureMaterial(look) {
   const glass = look === 'glas';
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
@@ -95,8 +95,9 @@ function figureMaterial(look) {
   });
 }
 
+// near: labels closer to the body, because buttons stand beside them.
 // calm: the device asks for less motion, so nothing pulses or ripples.
-export function createBodyView({ organs, figure, path, theme, level, look, calm = false }) {
+export function createBodyView({ organs, figure, path, theme, level, look, calm = false, near = false }) {
   const parts = partsFor(theme, level);
   const group = new THREE.Group();
   const disposables = [];
@@ -217,6 +218,8 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
   const cut = new THREE.Vector3(0, 0, 1);
 
   let labelLimit = Infinity, labelHeight = LABEL_HEIGHT;
+  const GROW = near ? 1.12 : 1.25; // the label of the selected part
+  const labelSide = () => (near ? NEAR_SIDE : LABEL_SIDE) * Math.max(0.7, fit?.widthScale ?? 1);
 
   function stretch() {
     for (const { geometry, base: source } of shapes) {
@@ -304,8 +307,8 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
     for (const [id, l] of labels) {
       if (!l.mesh.visible) continue;
       const width = labelHeight * l.aspect, on = id === selected;
-      const grow = on ? 1.25 : 1;
-      l.target.copy(right).multiplyScalar(l.side * labelCentre(LABEL_SIDE * Math.max(0.7, fit.widthScale) + extra, width * grow, labelLimit));
+      const grow = on ? GROW : 1;
+      l.target.copy(right).multiplyScalar(l.side * labelCentre(labelSide() + extra, width * grow, labelLimit));
       l.target.y = step && zoomState.scale > 1 ? pivot.y - (isExit(id) ? labelHeight * LABEL_GAP : 0) : l.y;
       l.mesh.position.copy(l.target);
       l.mesh.scale.set(width * grow, labelHeight * grow, 1);
@@ -389,6 +392,8 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
       const key = [fit.height, fit.shoulderY, fit.hipY, fit.widthScale, fit.headScale].map(x => x.toFixed(4)).join();
       if (key !== shapeKey) { shapeKey = key; stretch(); }
     },
+    // How far the widest label goes sideways from the middle of the body.
+    get labelReach() { return labelSide() + Math.max(...[...labels.values()].map(l => l.aspect)) * labelHeight * GROW; },
     // Half of the width that can be seen, so that labels are not cut off.
     setLabelLimit(limit) { labelLimit = limit; },
     // Smallest height of a label in metres, so that it stays readable on small screens.

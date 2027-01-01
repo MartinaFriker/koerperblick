@@ -526,7 +526,7 @@
     }
   ],
   "ui": {
-    "start": "Stell dich vor die Person. Sie steht ganz ruhig und schaut dich an.",
+    "start": "Stell dich etwa zwei Meter vor die Person. Sie steht ganz ruhig und schaut dich an. Zeige dann der Reihe nach auf vier Stellen: Füsse, Kopf und beide Schultern. So weiss die Brille, wo der Körper ist.",
     "boden": "Ziele auf den Boden zwischen den Füssen und drücke.",
     "kopf": "Ziele oben auf den Kopf und drücke.",
     "schulter1": "Ziele auf eine Schulter und drücke.",
@@ -550,7 +550,10 @@
   "tips": {
     "maus": "Ziehen dreht die Figur. Das Mausrad vergrössert.",
     "finger": "Ein Finger dreht die Figur. Zwei Finger vergrössern.",
+    "taste": "Drücken: Taste am Zeigefinger.",
+    "hand": "Drücken: Daumen und Zeigefinger zusammen.",
     "anpassen": "Steuerknüppel: rechts verschieben, links Breite und Bauchhöhe ändern.",
-    "zoom": "Steuerknüppel nach vorn: vergrössern."
+    "zoom": "Steuerknüppel nach vorn: vergrössern.",
+    "drehen": "Figur drehen: beide Tasten halten und die Hände drehen."
   }
 }

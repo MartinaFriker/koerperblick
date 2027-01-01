@@ -15,6 +15,32 @@ export function turnedAway(normal, board, eye) {
   return normal[0] * x + normal[2] * z < Math.cos(Math.PI / 4) * Math.hypot(x, z) * Math.hypot(normal[0], normal[2]);
 }
 
+// Where the board's pieces go around a standing body, seen by the viewer:
+// two columns of buttons beside the labels, the text above the head. Metres;
+// left/right: middle of a column, top: its upper edge, text: lower edge of the text.
+// reach: how far the labels go sideways, width/tall: size of a column.
+export function boardPlaces({ height, reach, width, tall }) {
+  const right = reach + 0.03 + width / 2;
+  const middle = Math.min(1.25, Math.max(0.95, height * 0.68));
+  return { left: -right, right, top: middle + tall / 2, text: height + 0.07 };
+}
+
+// Turning with both hands: how far the line from the left to the right hand
+// turned since the last call, in radians around the upright axis.
+export function createTwist() {
+  let last = null;
+  return {
+    turn(left, right) {
+      const x = right[0] - left[0], z = right[2] - left[2];
+      if (Math.hypot(x, z) < 0.05) { last = null; return 0; } // hands on top of each other: no direction
+      const now = Math.atan2(-z, x), by = last === null ? 0 : Math.atan2(Math.sin(now - last), Math.cos(now - last));
+      last = now;
+      return by;
+    },
+    release() { last = null; },
+  };
+}
+
 // Holding a button: after `wait` seconds it counts again every `every` seconds.
 export function createRepeat(wait, every) {
   let name = null, time = 0, next = wait;

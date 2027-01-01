@@ -89,6 +89,6 @@ test('there is food to give, with the two spoken lines', () => {
 test('names are only shown: no spoken line for them, nor for the small tips', () => {
   const keys = voiceLines(theme).map(l => l.key);
   assert.ok(!keys.some(k => k.startsWith('name-')));
-  assert.ok(Object.keys(theme.tips).length === 4 && !keys.some(k => k.includes('tip')));
+  assert.ok(Object.keys(theme.tips).length === 7 && !keys.some(k => k.includes('tip')));
   assert.ok(!JSON.stringify(theme).includes('Infoknopf'));
 });

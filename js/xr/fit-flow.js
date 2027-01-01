@@ -1,5 +1,5 @@
 // The steps of fitting the body to a person. Pure logic: rays in, Fit out.
-import { rayToFloor, rayToPlane, checkPoint, makeFit, adjustFit } from '../fit.js';
+import { rayToFloor, rayToPlane, checkPoint, guessFit, makeFit, adjustFit } from '../fit.js';
 
 const STEPS = ['boden', 'kopf', 'schulter1', 'schulter2'];
 
@@ -12,10 +12,15 @@ export function createFitFlow(say) {
   const aim = (ray, viewer) => (state === 'boden' ? rayToFloor(ray, 0) : rayToPlane(ray, points.boden, points.viewer ?? viewer));
 
   return {
-    begin() { state = 'boden'; points = {}; fit = null; say('start'); },
+    // intro: explain first, and wait for go().
+    begin({ intro = false } = {}) { state = intro ? 'start' : 'boden'; points = {}; fit = null; say(state); },
+    go() { if (state === 'start') { state = 'boden'; say(state); } },
     // Where the ray meets the floor or the person's plane right now, or null.
     preview: (ray, viewer) => (STEPS.includes(state) ? aim(ray, viewer) : null),
+    // Size and place of the helper figure for the point aimed at (or null), or null.
+    guess: (p, viewer) => (STEPS.includes(state) ? guessFit(state, p, { viewer, ...points }) : null),
     point(ray, viewer) {
+      if (state === 'start') { this.go(); return; }
       if (!STEPS.includes(state)) return;
       const p = aim(ray, viewer);
       const problem = checkPoint(state, p, { viewer, ...points });
@@ -53,5 +58,5 @@ export function createGather(every) {
 // The line that follows on its own once a line was spoken, or null.
 export const lineAfter = (key, state) => {
   if (key.startsWith('punkt-')) return state; // what was wrong, then the same instruction again
-  return ['start', 'verrutscht'].includes(key) && state === 'boden' ? 'boden' : null;
+  return key === 'verrutscht' && state === 'boden' ? 'boden' : null;
 };

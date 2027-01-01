@@ -59,7 +59,7 @@ const UI = {
   'zum-mund': 'Essen in der Hand', ende: 'Ende der Reise',
 };
 // Shown only, never spoken.
-const TIPS = { maus: 'Hinweis Maus', finger: 'Hinweis Finger', anpassen: 'Hinweis Anpassen', zoom: 'Hinweis Vergrössern' };
+const TIPS = { maus: 'Hinweis Maus', finger: 'Hinweis Finger', taste: 'Hinweis Taste', hand: 'Hinweis Hand', anpassen: 'Hinweis Anpassen', zoom: 'Hinweis Vergrössern', drehen: 'Hinweis Drehen' };
 const lines = titles => Object.fromEntries(Object.entries(titles).map(([key, title]) => [key, row(title)[0]]));
 
 const theme = {

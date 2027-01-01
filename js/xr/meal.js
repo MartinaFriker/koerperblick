@@ -30,7 +30,7 @@ export function createMeal({ scene, ids, onTake, onEat }) {
     show(at, right, mouthPosition) {
       mouth.copy(mouthPosition);
       items.forEach((item, i) => {
-        item.home.copy(at).addScaledVector(right, (i - (items.length - 1) / 2) * 0.24);
+        item.home.copy(at).addScaledVector(right, (i - (items.length - 1) / 2) * 0.22);
         item.model.position.copy(item.home);
         item.model.scale.setScalar(SIZE);
         item.model.visible = true;

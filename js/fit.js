@@ -45,6 +45,24 @@ export function checkPoint(kind, point, { viewer, boden, kopf, schulter1 }) {
   return width > 0.6 ? 'punkt-daneben' : within(point[1] - schulter1[1], -0.12, 0.12);
 }
 
+// A rough figure while the points are still being aimed at, so that one sees what
+// is meant: { position, yaw, height, width }, or null if there is nothing to show.
+export function guessFit(kind, point, { viewer, boden, kopf, schulter1 }) {
+  const p = isPoint(point) ? point : null;
+  if (kind === 'boden' && (!p || checkPoint(kind, p, { viewer }))) return null;
+  const feet = boden ?? p;
+  const top = kopf ?? (kind === 'kopf' ? p : null);
+  const height = top ? clamp(top[1] - feet[1], 0.9, 2.1) : 1.7;
+  let width = height / MODEL.top, position = feet;
+  if (p && kind === 'schulter1') width = clamp((2 * flatDist(p, feet)) / MODEL.shoulderWidth, width * 0.6, width * 1.4);
+  if (kind === 'schulter2') {
+    const half = flatDist(schulter1, feet);
+    width = clamp((p ? flatDist(p, schulter1) : 2 * half) / MODEL.shoulderWidth, width * 0.6, width * 1.4);
+    if (p) position = [(p[0] + schulter1[0]) / 2, feet[1], (p[2] + schulter1[2]) / 2];
+  }
+  return { position, yaw: Math.atan2(viewer[0] - feet[0], viewer[2] - feet[2]), height, width };
+}
+
 export function makeFit({ boden, kopf, schulter1, schulter2, viewer }) {
   const height = kopf[1] - boden[1];
   const shoulderY = (schulter1[1] + schulter2[1]) / 2 - boden[1];

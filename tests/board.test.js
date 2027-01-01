@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLock, turnedAway, createRepeat } from '../js/xr/board.js';
+import { createLock, turnedAway, createRepeat, createTwist, boardPlaces } from '../js/xr/board.js';
 
 test('after the board changed its kind, presses are ignored for half a second', () => {
   const lock = createLock(500);
@@ -30,4 +30,27 @@ test('holding a button repeats it, a short press does not', () => {
   assert.equal(r.hold('rechts', 0.1), false, 'another button starts over');
   r.release();
   assert.equal(r.used, false);
+});
+
+test('the buttons stand left and right of the body, close to its labels, the text above the head', () => {
+  for (const height of [1.1, 1.7, 2]) for (const reach of [0.5, 0.7]) {
+    const p = boardPlaces({ height, reach, width: 0.26, tall: 0.65 });
+    assert.equal(p.left, -p.right);
+    assert.ok(p.right - 0.13 >= reach && p.right < reach + 0.2, 'beside the labels, but not far away');
+    assert.ok(p.text > height, 'the face stays free');
+    assert.ok(p.top - 0.65 > 0.2 && p.top < 1.75, `within reach of the eyes: ${p.top}`);
+  }
+});
+
+test('two hands turn the figure like a steering wheel lying flat', () => {
+  const t = createTwist();
+  const hands = deg => { const a = (deg * Math.PI) / 180; return [[-0.2 * Math.cos(a), 1.2, 0.2 * Math.sin(a)], [0.2 * Math.cos(a), 1.2, -0.2 * Math.sin(a)]]; };
+  assert.equal(t.turn(...hands(0)), 0, 'taking hold turns nothing');
+  assert.ok(Math.abs(t.turn(...hands(10)) - (10 * Math.PI) / 180) < 1e-9);
+  assert.ok(Math.abs(t.turn(...hands(0)) + (10 * Math.PI) / 180) < 1e-9);
+  t.turn(...hands(175));
+  assert.ok(Math.abs(t.turn(...hands(185)) - (10 * Math.PI) / 180) < 1e-9, 'no jump at half a turn');
+  t.release();
+  assert.equal(t.turn(...hands(60)), 0, 'a new grip starts over');
+  assert.equal(createTwist().turn([0, 1, 0], [0.01, 1, 0]), 0);
 });

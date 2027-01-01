@@ -17,7 +17,7 @@ Design: `docs/superpowers/specs/2026-12-30-koerperblick-design.md`. Live: https:
 
 ### Fitting to a person
 
-The person stands still, facing the viewer, arms slightly away from the body. Aim with the controller (or hand) and press: 1. the floor between the feet, 2. the top of the head, 3. and 4. both shoulders. Fine-tune with the buttons or thumbsticks (right: move, left: width and belly height), then *Passt*. If the person moves: *Neu anpassen*; *Abbrechen* brings the old fit back. Hold a fine-tuning button to repeat it. In the view, the thumbstick zooms the selected part. The board follows when the viewer walks around the person.
+The person stands still, facing the viewer, arms slightly away from the body. Aim with the controller (or hand) and press: 1. the floor between the feet, 2. the top of the head, 3. and 4. both shoulders. Fine-tune with the buttons or thumbsticks (right: move, left: width and belly height), then *Passt*. If the person moves: *Neu anpassen*; *Abbrechen* brings the old fit back. Hold a fine-tuning button to repeat it. In the view, the thumbstick zooms the selected part. The buttons stand left and right of the body, the text above the head; they come along when the viewer walks around. *Figur im Raum*: hold both triggers (or pinch with both hands) and turn the hands, or push the thumbstick sideways, to turn the figure.
 
 ## Changing texts
 

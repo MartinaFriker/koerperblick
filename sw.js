@@ -2,7 +2,7 @@
 // Bump VERSION on every change to the app's files.
 import { voiceLines } from './js/content.js';
 
-const VERSION = 'v6';
+const VERSION = 'v7';
 const APP_PREFIX = 'koerperblick-app-';
 const APP_CACHE = APP_PREFIX + VERSION;
 const OLD_LIB_CACHE = 'koerperblick-libs'; // up to v5 the 3D library came from another server

@@ -34,6 +34,7 @@ export const PICTOS = {
   leave: [line('M12 12L36 36M36 12L12 36', 6, RED)],
   cancel: [line('M22 9L8 23l14 14M9 23h22q10 0 10 14', 6)],
   refit: [...person(24, 0.95), line('M4 15V4h11M44 15V4H33M4 33v11h11M44 33v11H33', 3.5)],
+  los: [area('M13 7L40 24L13 41z', '#2e9e4f')],
   confirm: [line('M7 26l12 12L42 10', 7, '#2e9e4f')],
   links: [line('M22 10L8 24l14 14M9 24h32', 6)],
   rechts: [line('M26 10l14 14-14 14M39 24H7', 6)],

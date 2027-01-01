@@ -1,16 +1,17 @@
 // The headset version: body on a real person or a figure in the room.
 import * as THREE from 'three';
-import { createBodyView } from '../body.js';
+import { createBodyView, figureMaterial } from '../body.js';
 import { createController } from '../controller.js';
-import { defaultFit, transformFit } from '../fit.js';
+import { defaultFit, transformFit, MODEL } from '../fit.js';
 import { addLights } from '../scene.js';
-import { createLock, createRepeat, turnedAway } from './board.js';
+import { createLock, createRepeat, createTwist, turnedAway } from './board.js';
 import { createFitFlow, createGather, lineAfter } from './fit-flow.js';
 import { createMeal } from './meal.js';
 import { createPanel } from './panel.js';
 import { createPointers } from './pointer.js';
 
-const FIGURE_DISTANCE = 1.8, PANEL_SIDE = 1.05;
+const FIGURE_DISTANCE = 1.8;
+const AIMING = ['boden', 'kopf', 'schulter1', 'schulter2'];
 
 // Fine tuning: what one press of a panel button does.
 const NUDGE = {
@@ -35,7 +36,7 @@ export async function startXR({ settings, assets, voice }) {
     addLights(scene);
     const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 30);
     const { theme } = assets;
-    const view = createBodyView({ ...assets, level: settings.level, look: onPerson ? 'fenster' : 'glas', calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
+    const view = createBodyView({ ...assets, level: settings.level, look: onPerson ? 'fenster' : 'glas', near: true, calm: matchMedia('(prefers-reduced-motion: reduce)').matches });
     view.group.visible = false;
     scene.add(view.group);
     const panel = createPanel();
@@ -46,7 +47,7 @@ export async function startXR({ settings, assets, voice }) {
     let fit = null, state = null, notice = '', told = null;
     let saved = null; // the fit before "Neu anpassen", until the new one is confirmed
     let hot = null; // the hand in use
-    const aloud = settings.sound === 'auto', lock = createLock(500), repeat = createRepeat(0.45, 0.2);
+    const aloud = settings.sound === 'auto', lock = createLock(500), repeat = createRepeat(0.45, 0.2), twist = createTwist();
     const eye = new THREE.Vector3(), look = new THREE.Vector3();
 
     const meal = createMeal({
@@ -61,7 +62,7 @@ export async function startXR({ settings, assets, voice }) {
       const ahead = mouth.clone().sub(eye).setY(0);
       const distance = ahead.length();
       ahead.normalize();
-      const at = eye.clone().addScaledVector(ahead, Math.min(0.85, distance * 0.5)).setY(Math.max(0.7, eye.y - 0.36));
+      const at = eye.clone().addScaledVector(ahead, Math.min(0.85, distance * 0.5)).setY(Math.max(0.6, eye.y - 0.5));
       meal.show(at, new THREE.Vector3(-ahead.z, 0, ahead.x), mouth);
     }
 
@@ -94,38 +95,59 @@ export async function startXR({ settings, assets, voice }) {
     });
 
     const withStick = () => pointers.some(p => p.source?.gamepad?.axes?.length > 2);
-    function showBoard(kind, rows) {
+    function showBoard(kind, buttons) {
       lock.show(kind, performance.now());
-      panel.setButtons(rows);
+      panel.setButtons(buttons);
+      measure();
     }
-    // "Zurück", "Beenden" and "Neu anpassen" have the same places on all boards,
+    // "Zurück", "Beenden" and "Neu anpassen" have the same places on all boards:
+    // below on the right and on the left,
     // and nothing that undoes work appears where "Passt" was.
     function showPanel() {
       const leave = { do: 'leave', label: 'Beenden' }, speak = { do: 'speak', label: 'Vorlesen', main: true };
       if (mode === 'ansehen') {
         const s = state ?? {}, waiting = s.paused || (s.held && !s.speaking);
         const resting = !s.selected && !s.feeding && s.step === null;
-        panel.setText(over ? { text: notice } : { title: s.name, text: s.caption, note: resting && withStick() ? theme.tips.zoom : null });
+        panel.setText(over ? { text: notice } : { title: s.name, text: s.caption, note: !resting ? undefined : !onPerson ? theme.tips.drehen : withStick() ? theme.tips.zoom : undefined });
         const back = { do: 'back', label: 'Zurück', on: !!s.canBack };
-        if (s.feeding) showBoard('essen', [theme.foods.map(f => ({ do: f.id, label: f.name })), [], [null, null, back], [], [null, leave]]);
-        else showBoard('ansehen', [
-          [speak, { do: 'togglePause', picto: waiting ? 'weiterspielen' : 'togglePause', label: waiting ? 'Weiter' : 'Pause', on: !!(s.speaking || s.held) }, { do: 'again', label: 'Nochmals', on: !!s.canAgain }],
-          [{ do: 'offer', label: 'Essen geben' }, { do: 'toggleOpen', picto: s.open ? 'close' : 'toggleOpen', label: s.open ? 'Schliessen' : 'Hineinschauen', on: !!s.canOpen }],
-          [{ do: 'plus', label: 'Grösser', on: !!s.canZoom && s.scale < 4 }, { do: 'minus', label: 'Kleiner', on: s.scale > 1 }, back],
-          s.step === null ? [] : theme.steps.map((_, i) => ({ do: `schritt${i}`, number: i + 1, main: i === s.step && !s.finished })),
-          [{ do: 'refit', label: onPerson ? 'Neu anpassen' : 'Neu hinstellen' }, leave],
-        ]);
+        if (s.feeding) showBoard('essen', { left: theme.foods.map(f => ({ do: f.id, label: f.name })), right: [null, null, null, back, leave] });
+        else showBoard('ansehen', {
+          left: [
+            { do: 'offer', label: 'Essen geben' },
+            { do: 'plus', label: 'Grösser', on: !!s.canZoom && s.scale < 4 }, { do: 'minus', label: 'Kleiner', on: s.scale > 1 },
+            { do: 'toggleOpen', picto: s.open ? 'close' : 'toggleOpen', label: s.open ? 'Schliessen' : 'Hineinschauen', on: !!s.canOpen },
+            { do: 'refit', label: onPerson ? 'Neu anpassen' : 'Neu hinstellen' },
+          ],
+          right: [
+            speak, { do: 'togglePause', picto: waiting ? 'weiterspielen' : 'togglePause', label: waiting ? 'Weiter' : 'Pause', on: !!(s.speaking || s.held) },
+            { do: 'again', label: 'Nochmals', on: !!s.canAgain }, back, leave,
+          ],
+          under: s.step === null ? undefined : theme.steps.map((_, i) => ({ do: `schritt${i}`, number: i + 1, main: i === s.step && !s.finished })),
+        });
+        return;
+      }
+      const cancel = saved ? { do: 'cancel', label: 'Abbrechen' } : null, restart = { do: 'refit', label: 'Von vorne' };
+      const press = pointers.some(p => p.source?.hand) ? theme.tips.hand : theme.tips.taste;
+      if (flow.state === 'start') {
+        panel.setText({ title: 'So geht es', text: notice, note: press, guide: null });
+        showBoard('start', { left: [speak], right: [null, null, null, cancel, leave], under: [{ do: 'los', label: 'Los', main: true }] });
+      } else if (flow.state === 'fein') {
+        panel.setText({ text: notice, note: withStick() ? theme.tips.anpassen : undefined });
+        showBoard('fein', {
+          wide: true,
+          left: [
+            [{ do: 'links', label: 'links' }, { do: 'rechts', label: 'rechts' }], [{ do: 'naeher', label: 'näher' }, { do: 'weiter', label: 'weiter weg' }],
+            [{ do: 'drehenlinks', label: 'links drehen' }, { do: 'drehenrechts', label: 'rechts drehen' }], null, restart,
+          ],
+          right: [
+            [{ do: 'schmaler', label: 'schmaler' }, { do: 'breiter', label: 'breiter' }], [{ do: 'laenger', label: 'Bauch tiefer' }, { do: 'kuerzer', label: 'Bauch höher' }],
+            { do: 'confirm', label: 'Passt', main: true }, cancel, leave,
+          ],
+        });
       } else {
-        const cancel = saved ? [{ do: 'cancel', label: 'Abbrechen' }] : [];
-        const fine = flow.state === 'fein';
-        panel.setText({ text: notice, note: fine && withStick() ? theme.tips.anpassen : null });
-        showBoard(fine ? 'fein' : 'zielen', fine ? [
-          [{ do: 'links', label: 'links' }, { do: 'rechts', label: 'rechts' }, { do: 'naeher', label: 'näher' }, { do: 'weiter', label: 'weiter weg' }],
-          [{ do: 'schmaler', label: 'schmaler' }, { do: 'breiter', label: 'breiter' }, { do: 'laenger', label: 'Bauch tiefer' }, { do: 'kuerzer', label: 'Bauch höher' }],
-          [{ do: 'drehenlinks', label: 'nach links drehen' }, { do: 'drehenrechts', label: 'nach rechts drehen' }],
-          [{ do: 'confirm', label: 'Passt', main: true }],
-          [{ do: 'refit', label: 'Von vorne' }, ...cancel, leave],
-        ] : [[null, speak, null], [{ do: 'refit', label: 'Von vorne' }, ...cancel, leave]]);
+        const step = AIMING.indexOf(flow.state);
+        panel.setText({ title: `Schritt ${step + 1} von 4`, text: notice, note: press, guide: step });
+        showBoard('zielen', { left: [speak, null, null, null, restart], right: [null, null, null, cancel, leave] });
       }
     }
 
@@ -138,38 +160,69 @@ export async function startXR({ settings, assets, voice }) {
       const [x, , z] = fit.position;
       return new THREE.Vector3(eye.z - z, 0, -(eye.x - x)).normalize();
     };
-    // Beside the person, within reach of the eye, turned to the viewer.
-    function panelPlace() {
-      if (fit) return new THREE.Vector3(...fit.position).addScaledVector(viewerSide(), PANEL_SIDE).setY(1.25);
-      return eye.clone().addScaledVector(look, 1.6).addScaledVector(new THREE.Vector3(-look.z, 0, look.x), 0.75).setY(1.35);
+    // Who the boards stand around: the fitted person, the one being fitted, or
+    // (before the floor is marked) a place two metres ahead.
+    let ahead = null;
+    function centre() {
+      if (fit) return { at: fit.position, height: fit.height };
+      const [feet, top] = flow.marks;
+      if (feet) return { at: feet, height: top ? top[1] - feet[1] : 1.7 };
+      ahead ??= eye.clone().addScaledVector(look, 2).setY(0).toArray();
+      return { at: ahead, height: 1.7 };
     }
-    const facePanel = () => panel.group.lookAt(eye.x, panel.group.position.y, eye.z);
-    let panelGoal = null;
+    // The labels must stay clear of the buttons, also while something is enlarged.
+    function measure() {
+      const reach = fit ? view.labelReach : 0.55;
+      view.setLabelLimit(reach + 0.01);
+      panel.setBody({ height: centre().height, reach, low: flow.state === 'start' ? eye.y - 0.3 : undefined });
+    }
+    const wrapAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
+    let turning = false;
+    const towards = ([x, , z]) => Math.atan2(eye.x - x, eye.z - z);
+    function putPanel(at, yaw) {
+      panel.group.rotation.set(0, yaw, 0);
+      const near = Math.min(0.25, Math.hypot(eye.x - at[0], eye.z - at[2]) * 0.2); // a little in front of the body
+      panel.group.position.set(at[0] + Math.sin(yaw) * near, at[1], at[2] + Math.cos(yaw) * near);
+    }
     function placePanel() {
-      panelGoal = null;
-      panel.group.position.copy(panelPlace());
-      facePanel();
+      turning = false;
+      const { at } = centre();
+      putPanel(at, towards(at));
+      measure();
     }
-    // Walking around the person: the board comes along, but never while it is being aimed at.
+    // Walking around the person: the boards come along, but never while one is being aimed at.
     const facing = new THREE.Vector3();
     function followPanel(dt, busy) {
-      const { group } = panel;
-      facing.set(0, 0, 1).applyQuaternion(group.quaternion);
-      if (!busy && !panelGoal && turnedAway(facing.toArray(), group.position.toArray(), eye.toArray())) panelGoal = panelPlace();
-      if (!panelGoal) return;
-      group.position.lerp(panelGoal, 1 - Math.exp(-dt * 5));
-      facePanel();
-      if (group.position.distanceTo(panelGoal) < 0.01) panelGoal = null;
+      // Before the floor is marked they follow the look around the room.
+      if (ahead && !fit && !flow.marks.length && !busy) {
+        const way = Math.atan2(ahead[0] - eye.x, ahead[2] - eye.z);
+        if (Math.abs(wrapAngle(way - Math.atan2(look.x, look.z))) > 0.7) { ahead = null; placePanel(); }
+      }
+      const { at } = centre(), yaw = panel.group.rotation.y, off = wrapAngle(towards(at) - yaw);
+      facing.set(Math.sin(yaw), 0, Math.cos(yaw));
+      if (Math.abs(off) > 0.12 && (!busy || turnedAway(facing.toArray(), at, eye.toArray()))) turning = true;
+      if (Math.abs(off) < 0.01) turning = false;
+      putPanel(at, turning ? yaw + off * (1 - Math.exp(-dt * 6)) : yaw);
     }
 
+    // A light glass figure shows where the person is meant to be while aiming.
+    const helper = new THREE.Mesh(assets.figure.getObjectByName('figur').geometry, figureMaterial('glas'));
+    helper.visible = false;
+    helper.renderOrder = 3;
+    scene.add(helper);
+    cleanups.push(() => helper.material.dispose());
+
+    let explained = false;
     function begin() {
       controller.close();
       fit = null;
       view.group.visible = false;
       if (onPerson) {
         mode = 'anpassen';
+        ahead = null;
+        flow.begin({ intro: !explained });
+        explained = true;
         placePanel();
-        flow.begin();
       } else {
         const at = eye.clone().addScaledVector(look, FIGURE_DISTANCE);
         fit = defaultFit([at.x, 0, at.z], Math.atan2(-look.x, -look.z));
@@ -201,6 +254,14 @@ export async function startXR({ settings, assets, voice }) {
       view.setFit(fit);
     }
 
+    // Only the figure in the room turns. Around a real person one walks, otherwise
+    // the organs would no longer match the body.
+    function turnFigure(by) {
+      if (!by || onPerson || mode !== 'ansehen' || meal.visible) return;
+      fit = { ...fit, yaw: fit.yaw + by };
+      view.setFit(fit);
+    }
+
     const shape = createGather(0.2);
     const actions = {
       ...controller,
@@ -208,7 +269,7 @@ export async function startXR({ settings, assets, voice }) {
       ...Object.fromEntries(theme.foods.map(f => [f.id, () => meal.feed(f.id)])),
       ...Object.fromEntries(theme.steps.map((_, i) => [`schritt${i}`, () => controller.goTo(i)])),
       speak: () => (mode === 'ansehen' ? controller.speak() : announce(told.startsWith('punkt-') ? flow.state : told, { loud: true })),
-      confirm: () => flow.confirm(), refit, cancel, leave: () => session.end(),
+      confirm: () => flow.confirm(), los: () => flow.go(), refit, cancel, leave: () => session.end(),
       ...Object.fromEntries(Object.entries(NUDGE).map(([name, change]) => [name, () => nudge(change)])),
     };
 
@@ -244,7 +305,7 @@ export async function startXR({ settings, assets, voice }) {
     cleanups.push(() => { for (const m of [...marks, level]) { m.geometry.dispose(); m.material.dispose(); } });
 
     function drawFitting(hot) {
-      const aiming = mode === 'anpassen' && flow.state !== 'fein';
+      const aiming = mode === 'anpassen' && AIMING.includes(flow.state);
       marks.slice(0, 4).forEach((m, i) => {
         const p = flow.marks[i];
         m.visible = aiming && !!p;
@@ -252,6 +313,13 @@ export async function startXR({ settings, assets, voice }) {
       });
       const p = aiming && hot && !panel.pick(hot.raycaster) ? flow.preview(hot.aim(), eye.toArray()) : null;
       cursor.visible = !!p;
+      const guess = aiming ? flow.guess(p, eye.toArray()) : null;
+      helper.visible = !!guess;
+      if (guess) {
+        helper.position.set(...guess.position);
+        helper.rotation.y = guess.yaw;
+        helper.scale.set(guess.width, guess.height / MODEL.top, guess.width);
+      }
       level.visible = !!p && flow.state !== 'boden';
       if (!p) return;
       cursor.position.set(...p);
@@ -290,6 +358,12 @@ export async function startXR({ settings, assets, voice }) {
       }
       const active = pointers.filter(p => p.source);
       let shaping = false;
+      const both = !onPerson && mode === 'ansehen' && !meal.visible && active.length === 2 && active.every(p => p.pressed);
+      if (both) {
+        const [left, right] = [...active].sort((a, b) => Number(a.source.handedness === 'right') - Number(b.source.handedness === 'right'));
+        for (const p of active) p.carrying = true; // letting go is not a tap
+        turnFigure(1.5 * twist.turn(left.aim().origin, right.aim().origin));
+      } else twist.release();
       let hovered = null, onBoard = false;
       for (const p of active) {
         p.aim();
@@ -305,8 +379,10 @@ export async function startXR({ settings, assets, voice }) {
         else if (now >= nextHover) p.setLength(mode === 'ansehen' ? view.pick(p.raycaster)?.distance ?? 2.5 : 2.5);
         const [x, y] = p.stick();
         if (x || y) {
-          if (mode === 'ansehen' && y < 0 && !state?.canZoom) { const id = view.pick(p.raycaster)?.id; if (id) controller.tap(id); }
-          if (mode === 'ansehen') controller.zoomBy(Math.exp(-y * dt * 1.6));
+          if (mode === 'ansehen' && y < 0 && -y > Math.abs(x) && !state?.canZoom) { const id = view.pick(p.raycaster)?.id; if (id) controller.tap(id); }
+          if (mode === 'ansehen') {
+            if (Math.abs(x) > Math.abs(y)) turnFigure(x * dt * 1.8); else controller.zoomBy(Math.exp(-y * dt * 1.6));
+          }
           else if (flow.state === 'fein' && p.source.handedness === 'left') {
             shaping = true;
             const change = shape.add({ width: x * dt * 0.3, torso: y * dt * 0.15 }, dt);
@@ -327,7 +403,7 @@ export async function startXR({ settings, assets, voice }) {
       renderer.render(scene, camera);
     });
     cleanups.unshift(() => { renderer.setAnimationLoop(null); controller.close(); });
-    if (new URLSearchParams(location.search).has('emulate')) window.koerperblick = { renderer, view, flow, panel, meal, get fit() { return fit; }, get mode() { return mode; }, get state() { return state; }, get notice() { return notice; }, get saved() { return saved; }, get hot() { return hot?.source?.handedness; } };
+    if (new URLSearchParams(location.search).has('emulate')) window.koerperblick = { renderer, view, flow, panel, meal, get fit() { return fit; }, get mode() { return mode; }, get state() { return state; }, get notice() { return notice; }, helper, get saved() { return saved; }, get hot() { return hot?.source?.handedness; } };
     await ended;
   } catch (e) {
     session.end().catch(() => {});

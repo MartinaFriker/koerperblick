@@ -44,7 +44,7 @@ Diese Sätze sind auf allen Stufen gleich.
 
 | Wann | Text |
 |---|---|
-| Start | Stell dich vor die Person. Sie steht ganz ruhig und schaut dich an. |
+| Start | Stell dich etwa zwei Meter vor die Person. Sie steht ganz ruhig und schaut dich an. Zeige dann der Reihe nach auf vier Stellen: Füsse, Kopf und beide Schultern. So weiss die Brille, wo der Körper ist. |
 | Boden | Ziele auf den Boden zwischen den Füssen und drücke. |
 | Kopf | Ziele oben auf den Kopf und drücke. |
 | Erste Schulter | Ziele auf eine Schulter und drücke. |
@@ -73,7 +73,10 @@ Diese Sätze werden nur angezeigt, nicht gesprochen.
 |---|---|
 | Hinweis Maus | Ziehen dreht die Figur. Das Mausrad vergrössert. |
 | Hinweis Finger | Ein Finger dreht die Figur. Zwei Finger vergrössern. |
+| Hinweis Taste | Drücken: Taste am Zeigefinger. |
+| Hinweis Hand | Drücken: Daumen und Zeigefinger zusammen. |
 | Hinweis Anpassen | Steuerknüppel: rechts verschieben, links Breite und Bauchhöhe ändern. |
 | Hinweis Vergrössern | Steuerknüppel nach vorn: vergrössern. |
+| Hinweis Drehen | Figur drehen: beide Tasten halten und die Hände drehen. |
 
-**Knöpfe:** Vorlesen · Pause · Weiter · Nochmals · Grösser · Kleiner · Zurück · Essen geben · Hineinschauen · Schliessen · Apfel · Brot · Banane · Passt · Neu anpassen · Abbrechen · Beenden
+**Knöpfe:** Vorlesen · Pause · Weiter · Nochmals · Grösser · Kleiner · Zurück · Essen geben · Hineinschauen · Schliessen · Apfel · Brot · Banane · Los · Passt · Neu anpassen · Abbrechen · Beenden
