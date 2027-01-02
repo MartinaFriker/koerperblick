@@ -20,32 +20,32 @@
   <h1>Körperblick</h1>
   <p class="lead">Schau in den Körper: die Verdauung</p>
   <form id="form" autocomplete="off">
-    <fieldset>
-      <legend>Wie genau?</legend>
+    <fieldset class="places">
+      <legend class="unseen">Ansicht</legend>
       <div class="choices">
-        <label><input type="radio" name="level" value="einfach"><span data-picto="einfach"><b>Einfach</b>wenige Teile, kurze Sätze</span></label>
-        <label><input type="radio" name="level" value="mittel"><span data-picto="mittel"><b>Mittel</b>alle wichtigen Organe</span></label>
-        <label><input type="radio" name="level" value="genau"><span data-picto="genau"><b>Genau</b>auch kleinere Teile</span></label>
+        <label><input type="radio" name="view" value="person"><span data-picto="person"><b>Mit VR‑Brille an einer reellen Person</b></span></label>
+        <label><input type="radio" name="view" value="figur"><span data-picto="figur"><b>Mit VR‑Brille ohne reelle Person</b></span></label>
+        <label><input type="radio" name="view" value="bildschirm"><span data-picto="bildschirm"><b>Am Laptop, Tablet oder Smartphone</b></span></label>
+      </div>
+    </fieldset>
+    <div id="message" role="status" hidden><p></p><button type="button" id="onscreen" hidden>Ohne Brille starten</button></div>
+    <fieldset class="levels">
+      <legend>Stufe</legend>
+      <div class="choices">
+        <label><input type="radio" name="level" value="einfach"><span data-picto="einfach"><i class="unseen">1 Stern:</i> <em>weniger Körperteile, einfache Texte</em></span></label>
+        <label><input type="radio" name="level" value="mittel"><span data-picto="mittel"><i class="unseen">2 Sterne:</i> <em>alle wichtigen Organe</em></span></label>
+        <label><input type="radio" name="level" value="genau"><span data-picto="genau"><i class="unseen">3 Sterne:</i> <em>mehr Körperteile, ausführlichere Texte</em></span></label>
       </div>
     </fieldset>
     <fieldset>
-      <legend>Wo anschauen?</legend>
-      <div class="choices">
-        <label><input type="radio" name="view" value="person"><span data-picto="person"><b>An einer Person</b>mit der VR-Brille</span></label>
-        <label><input type="radio" name="view" value="figur"><span data-picto="figur"><b>Figur im Raum</b>mit der VR-Brille</span></label>
-        <label><input type="radio" name="view" value="bildschirm"><span data-picto="bildschirm"><b>Am Bildschirm</b>ohne Brille</span></label>
-      </div>
-    </fieldset>
-    <fieldset>
-      <legend>Welche Stimme?</legend>
+      <legend>Texte vorlesen</legend>
       <div class="choices">
         <label><input type="radio" name="voice" value="thorsten"><span data-picto="speak"><b>Thorsten</b>Männerstimme</span></label>
         <label><input type="radio" name="voice" value="kerstin"><span data-picto="speak"><b>Kerstin</b>Frauenstimme</span></label>
       </div>
+      <label class="switch"><input type="checkbox" name="sound"><span data-picto="weiterspielen"><b>Reise automatisch vorlesen</b>Ausgeschaltet liest nur der Lautsprecher-Knopf vor.</span></label>
     </fieldset>
-    <label class="switch"><input type="checkbox" name="sound"><span data-picto="speak"><b>Reise automatisch vorlesen</b>Ausgeschaltet liest nur der Lautsprecher-Knopf vor.</span></label>
   </form>
-  <div id="message" role="status" hidden><p></p><button type="button" id="onscreen" hidden>Am Bildschirm starten</button></div>
   <button id="start" class="primary" disabled>Lädt …</button>
   <details>
     <summary>Link zu dieser Auswahl</summary>

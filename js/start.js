@@ -16,6 +16,7 @@ function showMessage(text, offerScreen = false) {
   message.querySelector('p').textContent = text;
   $('onscreen').hidden = !offerScreen;
   message.hidden = !text;
+  if (text) message.scrollIntoView({ block: 'nearest' }); // it stands below the view, "Starten" further down
 }
 
 function refresh() {

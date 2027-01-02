@@ -11,6 +11,23 @@ const person = (x, s = 1) => [
 const lens = [area(circle(20, 20, 14), '#dff2f7'), line(circle(20, 20, 14)), line('M31 31L42 42', 6)];
 const eye = [area('M4 24C12 11 36 11 44 24C36 37 12 37 4 24z', '#fff'), line('M4 24C12 11 36 11 44 24C36 37 12 37 4 24z'), area(circle(24, 24, 7), SEA), area(circle(24, 24, 3))];
 
+const SCREEN = '#bfe3ee';
+const star = x => {
+  const d = `M${Array.from({ length: 10 }, (_, i) => {
+    const r = i % 2 ? 5.6 : 12.5, a = (i * Math.PI) / 5;
+    return `${(x + r * Math.sin(a)).toFixed(1)} ${(25.5 - r * Math.cos(a)).toFixed(1)}`;
+  }).join('L')}z`;
+  return [area(d, '#ffc928'), line(d, 1.8, '#8a6100')];
+};
+// A headset seen from the front: strap over the head, visor with three cameras.
+const goggles = x => {
+  const visor = `M${x - 21} 24q0-7 7-7h28q7 0 7 7v8q0 8-8 8h-4q-4 0-6-4t-3-4-3 4-6 4h-4q-8 0-8-8z`;
+  return [
+    line(`M${x - 17} 18C${x - 15} 3 ${x + 15} 3 ${x + 17} 18`, 4), area(visor, '#fff'), line(visor, 4),
+    ...[-10, 0, 10].map(d => line(`M${x + d} 23v5`, 5, SEA)),
+  ];
+};
+
 export const PICTOS = {
   // speaking
   speak: [area('M5 18h8l11-9v30l-11-9H5z'), line('M30 17q5 7 0 14', 4, SEA), line('M36 11q10 13 0 26', 4, SEA)],
@@ -46,19 +63,29 @@ export const PICTOS = {
   kuerzer: [...person(17), area(circle(17, 26, 5), PINK), line('M38 38V12M31 18l7-8 7 8', 4)],
   drehenlinks: [line('M39 32C35 14 15 12 10 27', 5), area('M2 22l16 1-9 13z')],
   drehenrechts: [line('M9 32C13 14 33 12 38 27', 5), area('M46 22l-16 1 9 13z')],
-  // start page
-  einfach: [area(circle(24, 24, 7), SEA)],
-  mittel: [area(circle(14, 24, 7), SEA), area(circle(34, 24, 7), SEA)],
-  genau: [area(circle(24, 13, 7), SEA), area(circle(13, 33, 7), SEA), area(circle(35, 33, 7), SEA)],
-  person: [...person(24, 1.1), area('M20 20h8v5h-8z', PINK), line('M24 25q-6 4 0 7t0 6', 3, PINK)],
-  figur: [...person(24, 0.95), line('M7 43h34', 4)],
-  bildschirm: [area('M4 7h40v28H4z', '#dff2f7'), line('M4 7h40v28H4zM16 43h16M24 35v8', 4), ...person(24, 0.55).map(s => ({ ...s, d: s.d }))],
+  // start page: wider than high, see WIDE
+  einfach: [...star(42)],
+  mittel: [...star(28), ...star(56)],
+  genau: [...star(14), ...star(42), ...star(70)],
+  person: [
+    ...goggles(24),
+    area(circle(67, 8.5, 7), SKIN), area('M53 47V26q0-9 9-9h10q9 0 9 9v21z', SKIN),
+    line('M67 17v6', 2.6, PINK), area('M59 24q9-4 15 1 1 7-7 7-7 0-8-8z', RED), line('M61 36h11q3 2.5 0 4.5H62q-3 2 0 4h9', 3, PINK),
+  ],
+  figur: goggles(42),
+  bildschirm: [
+    area('M8 9h34v24H8z', SCREEN), line('M8 9h34v24H8z', 3.5), line('M3 38h44', 5),
+    area('M53 13h16v25H53z', SCREEN), line('M53 13h16v25H53z', 3.5),
+    area('M75 21h7v17h-7z', SCREEN), line('M75 21h7v17h-7z', 3),
+  ],
 };
+
+const WIDE = ['einfach', 'mittel', 'genau', 'person', 'figur', 'bildschirm'];
 
 export function pictoSvg(name) {
   const paths = PICTOS[name].map(s => (s.fill ? `<path fill="${s.fill}" d="${s.d}"/>`
     : `<path fill="none" stroke="${s.color}" stroke-width="${s.line}" stroke-linecap="round" stroke-linejoin="round" d="${s.d}"/>`));
-  return `<svg viewBox="0 0 48 48" aria-hidden="true">${paths.join('')}</svg>`;
+  return `<svg viewBox="0 0 ${WIDE.includes(name) ? 84 : 48} 48" aria-hidden="true">${paths.join('')}</svg>`;
 }
 
 // Draw a picto on a canvas, its corner at x, y.
