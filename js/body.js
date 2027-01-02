@@ -97,7 +97,8 @@ export function figureMaterial(look) {
 
 // near: labels closer to the body, because buttons stand beside them.
 // calm: the device asks for less motion, so nothing pulses or ripples.
-export function createBodyView({ organs, figure, path, theme, level, look, calm = false, near = false }) {
+// clearFace: no dark window over the eyes and forehead of a real person.
+export function createBodyView({ organs, figure, path, theme, level, look, calm = false, near = false, clearFace = false }) {
   const parts = partsFor(theme, level);
   const group = new THREE.Group();
   const disposables = [];
@@ -120,7 +121,7 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
   const base = shapes[0].base;
   const inside = new Float32Array(base.length / 3).map((_, i) => {
     const x = Math.abs(base[i * 3]), y = base[i * 3 + 1];
-    return THREE.MathUtils.smoothstep(y, 0.72, 0.95) * (1 - (y > 1.5 ? THREE.MathUtils.smoothstep(x, 0.064, 0.076) : THREE.MathUtils.smoothstep(x, 0.11, 0.19))); // without the ears
+    return (clearFace ? 1 - 0.95 * THREE.MathUtils.smoothstep(y, 1.5, 1.6) : 1) * THREE.MathUtils.smoothstep(y, 0.72, 0.95) * (1 - (y > 1.5 ? THREE.MathUtils.smoothstep(x, 0.064, 0.076) : THREE.MathUtils.smoothstep(x, 0.11, 0.19))); // without the ears
   });
   figureGeometry.setAttribute('inside', new THREE.BufferAttribute(inside, 1));
   // Between the legs many edges meet, which would light up as a bright patch.
@@ -218,6 +219,7 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
   let turnCut = false; // choose the side of the opening again
   const cut = new THREE.Vector3(0, 0, 1);
 
+  let mirrored = false;
   let labelLimit = Infinity, labelHeight = LABEL_HEIGHT;
   const GROW = near ? 1.12 : 1.25; // the label of the selected part
   const labelSide = () => (near ? NEAR_SIDE : LABEL_SIDE) * Math.max(0.7, fit?.widthScale ?? 1);
@@ -312,7 +314,7 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
       l.target.copy(right).multiplyScalar(l.side * labelCentre(labelSide() + extra, width * grow, labelLimit));
       l.target.y = step && zoomState.scale > 1 ? pivot.y - (isExit(id) ? labelHeight * LABEL_GAP : 0) : l.y;
       l.mesh.position.copy(l.target);
-      l.mesh.scale.set(width * grow, labelHeight * grow, 1);
+      l.mesh.scale.set(width * grow * (mirrored ? -1 : 1), labelHeight * grow, 1);
       l.mesh.lookAt(group.localToWorld(w.copy(eye)));
       l.mesh.material.color.set(on ? '#ffe46b' : '#ffffff');
       l.mesh.material.opacity = selected && !on ? 0.6 : 1;
@@ -395,6 +397,8 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
     get labelReach() { return labelSide() + Math.max(...[...labels.values()].map(l => l.aspect)) * labelHeight * GROW; },
     // Half of the width that can be seen, so that labels are not cut off.
     setLabelLimit(limit) { labelLimit = limit; },
+    // The whole picture is shown mirrored: turn the writing round, so it can be read.
+    setMirror(on) { mirrored = on; },
     // Smallest height of a label in metres, so that it stays readable on small screens.
     setLabelSize(least) { const next = Math.max(LABEL_HEIGHT, least); if (Math.abs(next - labelHeight) > 0.001) { labelHeight = next; layoutKey = ''; } },
     // Height and size of what is enlarged right now.
