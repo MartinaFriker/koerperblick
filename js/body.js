@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { warpPoint, MODEL } from './fit.js';
 import { layoutLabels, labelCentre } from './labels.js';
-import { foodAt, grainLook } from './food.js';
+import { foodAt, grainLook, createDrift } from './food.js';
 import { createBloodView } from './blood-view.js';
 import { smoothDirections } from './smooth.js';
 import { partsFor } from './content.js';
@@ -24,7 +24,7 @@ const ALONG = { duenndarm: ['zwoelffingerdarm'], dickdarm: ['blinddarm'], enddar
 const POINTS = { dickdarm: [-0.1, 1.05, 0.035], enddarm: [0.004, 0.862, -0.02], magenschleimhaut: [0.075, 1.16, 0.045] };
 const PALE = 0.12, COVERING = 0.2, WAITING = 0.3;
 const LABEL_HEIGHT = 0.052, LABEL_GAP = 1.27, LABEL_SIDE = 0.36, NEAR_SIDE = 0.28;
-const GRAINS = 28, SPARKS = 48;
+const GRAINS = 28, SPARKS = 40, DRIFT = 5; // DRIFT: seconds a nutrient takes to leave the bowel
 
 const ease = (from, to, dt, speed = 7) => from + (to - from) * (1 - Math.exp(-dt * speed));
 
@@ -183,6 +183,7 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
   const blood = createBloodView({ path, grain, onPerson: look === 'fenster' });
   group.add(...blood.objects);
   let spread = 0; // how far the nutrients have come through the body, 0 to 1
+  const drift = createDrift(SPARKS, DRIFT);
   const jitter = Array.from({ length: SPARKS }, (_, i) => new THREE.Vector3(Math.sin(i * 12.9), Math.sin(i * 78.2 + 1), Math.sin(i * 37.7 + 2)).normalize());
 
   // --- labels ---
@@ -361,13 +362,11 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
     if (!sparks.visible) return;
     // Nutrients (green) or water (blue) leave through the bowel wall.
     color.set(step.id === 'duenndarm' ? '#7dff8a' : '#6fc8ff');
-    for (let i = 0; i < SPARKS; i++) {
-      const life = (time * 0.6 + i / SPARKS) % 1;
-      const p = foodAt(warpedPath, step.from, step.to, Math.max(0, stepTime * 1.12 - (i % 12) * 0.012 - life * 0.05));
-      v.set(...p).addScaledVector(jitter[i], 0.01 + life * 0.05);
-      place(0.55 * (1 - life), i, sparks);
+    drift(Math.min(1, stepTime * 1.12), time).forEach((d, i) => {
+      v.set(...foodAt(warpedPath, step.from, step.to, d?.at ?? 0)).addScaledVector(jitter[i], 0.008 + (d?.life ?? 0) * 0.03);
+      place(0.5 * (d?.size ?? 0), i, sparks);
       sparks.setColorAt(i, color);
-    }
+    });
     sparks.instanceMatrix.needsUpdate = true;
     sparks.instanceColor.needsUpdate = true;
   }

@@ -1,6 +1,8 @@
 // The narrated process: each step lasts as long as its spoken text.
 
-const LEAST = 7; // seconds per step, so the food can be followed with the eyes
+// Seconds per step, so the food can be followed with the eyes. The small bowel is
+// by far the longest part: with less time the food would race through it.
+const LEAST = 7, LONGER = { duenndarm: 12 };
 
 // silent: nothing is spoken, the steps last as long as reading takes.
 export function createSequence(steps, level, voice, { silent = false } = {}) {
@@ -15,7 +17,7 @@ export function createSequence(steps, level, voice, { silent = false } = {}) {
     for (let i = from; i < steps.length; i++) {
       index = i;
       listener(steps[i]);
-      const result = await voice.say(`schritt-${steps[i].id}-${level}`, steps[i].text[level], { least: LEAST, silent: silent && !(aloud && i === from) });
+      const result = await voice.say(`schritt-${steps[i].id}-${level}`, steps[i].text[level], { least: LONGER[steps[i].id] ?? LEAST, silent: silent && !(aloud && i === from) });
       if (mine !== run) return;
       if (result !== 'done') { end(false); return; }
     }

@@ -361,7 +361,7 @@
       "hollow": true,
       "levels": {
         "einfach": {
-          "text": "Das ist der Enddarm. Hier wartet der Rest, bis du aufs WC gehst.",
+          "text": "Das ist der Enddarm. Hier bleibt der Rest, bis du aufs WC gehst.",
           "meshes": [
             "enddarm"
           ],

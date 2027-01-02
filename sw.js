@@ -3,7 +3,7 @@
 import { voiceLines, voiceFile } from './js/content.js';
 import { VOICES } from './js/settings.js';
 
-const VERSION = 'v10';
+const VERSION = 'v11';
 const APP_PREFIX = 'koerperblick-app-';
 const APP_CACHE = APP_PREFIX + VERSION;
 const OLD_LIB_CACHE = 'koerperblick-libs'; // up to v5 the 3D library came from another server

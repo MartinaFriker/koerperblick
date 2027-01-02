@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { bloodMap, placeOn } from './blood.js';
 
-const SIDES = 6, RADIUS = 0.0026, SPACING = 0.105, SPEED = 0.16; // metres, metres per second
+const SIDES = 6, RADIUS = 0.0026, SPACING = 0.105, SPEED = 0.08; // metres, metres per second
 const hash = i => { const x = Math.sin(i * 91.7) * 43758.5; return x - Math.floor(x); };
 
 // onPerson: arms and legs of a real person are not where the model has them,

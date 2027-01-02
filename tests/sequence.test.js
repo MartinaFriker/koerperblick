@@ -74,6 +74,9 @@ test('every step gets at least seven seconds, so the food can be followed', () =
   const seq = createSequence(STEPS, 'einfach', { say: (k, t, o) => { options = o; return new Promise(() => {}); }, stop() {}, progress: () => 0 });
   seq.start();
   assert.equal(options.least, 7);
+  const long = createSequence([{ ...STEPS[0], id: 'duenndarm' }], 'einfach', { say: (k, t, o) => { options = o; return new Promise(() => {}); }, stop() {}, progress: () => 0 });
+  long.start();
+  assert.equal(options.least, 12, 'the long small bowel needs more');
 });
 test('starting at a later step: for the step track and for going on', async () => {
   const { said, seen, seq, finish } = setup();

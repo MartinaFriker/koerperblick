@@ -41,3 +41,23 @@ export function grainLook(step, t, i, n, food = null) {
     default: return { size: 0.9, color: REST };
   }
 }
+
+// Nutrients or water leaving through the bowel wall: each appears near the food,
+// keeps that place, drifts away slowly and fades. Gives for each one
+// { at: place on the way, life: 0..1, size: 0..1 }, or null before its first turn.
+export function createDrift(count, seconds) {
+  let born = [], before = 0;
+  return (front, time) => {
+    if (front < before) born = []; // the journey starts again
+    before = front;
+    return Array.from({ length: count }, (_, i) => {
+      const turns = time / seconds + i / count, turn = Math.floor(turns), life = turns - turn;
+      if (born[i]?.turn !== turn) {
+        // Only from the beginning of a turn, so that nothing pops up half-way.
+        if (life > 0.08) return null;
+        born[i] = { turn, at: front * (1 - ((i * 7) % 12) * 0.012) };
+      }
+      return { at: born[i].at, life, size: Math.sin(Math.PI * life) };
+    });
+  };
+}

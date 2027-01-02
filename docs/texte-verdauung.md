@@ -35,7 +35,7 @@ Beim **Antippen** erscheinen Name und Erklärung als Text. Der **Lautsprecher** 
 | **Dünndarm** | Das ist der Dünndarm. Er ist sehr lang. Hier holt der Körper aus dem Essen, was er braucht. | Der Dünndarm ist mehrere Meter lang. Hier gehen die Nährstoffe aus dem Essen ins Blut. Nährstoffe sind die Teile im Essen, die dein Körper braucht. | Der Dünndarm ist mehrere Meter lang. Innen hat er viele Falten und winzige Zotten. So ist die Fläche gross, und viele Nährstoffe können aufgenommen werden. |
 | **Dickdarm** | Das ist der Dickdarm. Hier wird der Rest fester. | Der Dickdarm nimmt dem Rest das Wasser. So wird er fest. | Der Dickdarm liegt wie ein Rahmen um den Dünndarm. Er entzieht dem Rest Wasser und Salze. Viele nützliche Bakterien leben hier. |
 | **Blinddarm** | – | – | Der Blinddarm ist der Anfang des Dickdarms. An ihm hängt der kleine Wurmfortsatz. Bei einer Blinddarmentzündung ist dieser Wurmfortsatz entzündet. |
-| **Enddarm** | Das ist der Enddarm. Hier wartet der Rest, bis du aufs WC gehst. | Im Enddarm sammelt sich der Kot. Dann spürst du, dass du aufs WC musst. | Der Enddarm ist der letzte Abschnitt des Darms. Er speichert den Kot kurze Zeit und meldet dem Gehirn, wenn er voll wird. |
+| **Enddarm** | Das ist der Enddarm. Hier bleibt der Rest, bis du aufs WC gehst. | Im Enddarm sammelt sich der Kot. Dann spürst du, dass du aufs WC musst. | Der Enddarm ist der letzte Abschnitt des Darms. Er speichert den Kot kurze Zeit und meldet dem Gehirn, wenn er voll wird. |
 | **After** | – | Der After ist der Ausgang des Darms. Ein Muskel hält ihn geschlossen. | Der After ist der Ausgang des Darms. Zwei ringförmige Muskeln halten ihn geschlossen. Einen davon kannst du selbst steuern. |
 
 ## 3. Anleitung
