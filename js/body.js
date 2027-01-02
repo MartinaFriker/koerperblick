@@ -1,7 +1,7 @@
 // The body as seen on screen and in the headset: figure, organs, labels, food.
 // It is placed and stretched by a Fit and knows nothing about where that comes from.
 import * as THREE from 'three';
-import { warpPoint, bendStart, MODEL } from './fit.js';
+import { warpPoint, BEND_LOWEST, MODEL } from './fit.js';
 import { layoutLabels, labelCentre } from './labels.js';
 import { foodAt, grainLook, createDrift } from './food.js';
 import { createBloodView } from './blood-view.js';
@@ -24,7 +24,7 @@ const ALONG = { duenndarm: ['zwoelffingerdarm'], dickdarm: ['blinddarm'], enddar
 const POINTS = { dickdarm: [-0.1, 1.05, 0.035], enddarm: [0.004, 0.862, -0.02], magenschleimhaut: [0.075, 1.16, 0.045] };
 const PALE = 0.12, COVERING = 0.2, WAITING = 0.3;
 const LABEL_HEIGHT = 0.052, LABEL_GAP = 1.27, LABEL_SIDE = 0.36, NEAR_SIDE = 0.28;
-const HEAD_FROM = bendStart([0, 0.2, 0]); // moving the head changes nothing below, model metres
+const HEAD_FROM = BEND_LOWEST; // moving the head changes nothing below, model metres
 const GRAINS = 28, SPARKS = 40, DRIFT = 5; // DRIFT: seconds a nutrient takes to leave the bowel
 
 const ease = (from, to, dt, speed = 7) => from + (to - from) * (1 - Math.exp(-dt * speed));

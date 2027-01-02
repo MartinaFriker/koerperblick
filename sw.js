@@ -3,7 +3,7 @@
 import { voiceLines, voiceFile } from './js/content.js';
 import { VOICES } from './js/settings.js';
 
-const VERSION = 'v14';
+const VERSION = 'v15';
 const APP_PREFIX = 'koerperblick-app-';
 const APP_CACHE = APP_PREFIX + VERSION;
 // The body detection is large and only needed with the camera: kept from its first use on.

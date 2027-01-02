@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { poseToPlace, createTracker, JOINTS } from '../js/camera/pose-fit.js';
-import { warpPoint } from '../js/fit.js';
+import { poseToPlace, createTracker, headShift, JOINTS, MIDDLE } from '../js/camera/pose-fit.js';
+import { warpPoint, defaultFit, MODEL } from '../js/fit.js';
 
 const video = { w: 1280, h: 720 }, stage = { w: 1280, h: 720 };
 const near = (a, b, d, what) => assert.ok(Math.abs(a - b) <= d, `${what}: ${a} instead of ${b}`);
@@ -113,4 +113,18 @@ test('on an upright phone the whole picture is shown, with edges beside it', () 
 test('nothing while the camera changes and the video has no size', () => {
   assert.equal(place(pose(), { w: 0, h: 0 }), null);
   assert.equal(place(pose(), video, { w: 0, h: 0 }), null);
+});
+
+test('the drawn mouth lies on the seen mouth, also far down when a phone looks from above', () => {
+  for (const [height, head, yaw, roll] of [[1.55, 1, 0, 0], [1.4, 1.5, 0.4, 0.2], [1.25, 1.8, 0, -0.2], [1.12, 2, -0.3, 0]]) {
+    const p = place(pose({ mouthAt: [0.03, height], head, roll })), away = 1.5, offX = 0.1, offY = -0.1;
+    near(p.headScale, head, 0.05, 'size of the head');
+    const fit = { ...defaultFit([0, -MIDDLE, 0], yaw, MODEL.top), widthScale: 1, headScale: p.headScale };
+    const [x, y, z] = warpPoint({ ...fit, headShift: headShift(fit, { ...p, offX, offY }, away) }, [0, MODEL.mouth, 0.085]);
+    // through the camera, as the holder draws it
+    const tx = x * Math.cos(yaw) + z * Math.sin(yaw), tz = -x * Math.sin(yaw) + z * Math.cos(yaw), ty = y - MIDDLE;
+    const k = away / (away - tz), seen = [(offX + tx * Math.cos(roll) - ty * Math.sin(roll)) * k - offX, (offY + tx * Math.sin(roll) + ty * Math.cos(roll)) * k - offY];
+    near(seen[0], 0.03 * Math.cos(roll) - (height - MIDDLE) * Math.sin(roll), 0.004, `sideways at ${height}`);
+    near(seen[1], 0.03 * Math.sin(roll) + (height - MIDDLE) * Math.cos(roll), 0.004, `height at ${height}`);
+  }
 });

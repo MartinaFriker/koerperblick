@@ -97,8 +97,10 @@ export function adjustFit(fit, { dx = 0, dz = 0, turn = 0, width = 0, torso = 0 
 const lerp = (v, a, b, c, d) => c + ((v - a) / (b - a)) * (d - c);
 
 // From this height of the model on, a shift of the head bends the throat. A long
-// way needs a long bend, so that nothing folds over.
-export const bendStart = shift => 1.505 - Math.max(0.16, 2 * Math.abs(shift[1]));
+// way needs a long bend, so that nothing folds over. But it never reaches down
+// to the liver and the stomach.
+export const BEND_LOWEST = 1.265;
+export const bendStart = shift => Math.max(BEND_LOWEST, 1.505 - Math.max(0.16, 2 * Math.abs(shift[1])));
 
 // Model point -> point in the person's own space (feet at 0, facing +Z).
 // fit.headShift [x, y, z], optional: moves the head, in metres.

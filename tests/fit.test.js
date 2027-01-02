@@ -106,3 +106,8 @@ test('the head can be moved to where the mouth is, the trunk stays', () => {
     for (let y = 1; y < 1.7; y += 0.005) { const h = warpPoint(fit, [0, y, 0])[1]; assert.ok(h > last, `throat folds at ${y}`); last = h; }
   }
 });
+
+test('the organs of the belly stay where they are, however far the head moves', () => {
+  const plain = defaultFit([0, 0, 0], 0, MODEL.top), fit = { ...plain, headShift: [0, -0.45, 0] };
+  for (const y of [0.9, 1.1, 1.26]) assert.deepEqual(warpPoint(fit, [0.05, y, 0.05]), warpPoint(plain, [0.05, y, 0.05]));
+});

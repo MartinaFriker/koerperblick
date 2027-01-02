@@ -121,7 +121,7 @@ export function startFlat({ settings, assets, voice, stage, live = null, tempo =
     resize();
 
     // --- camera: the body follows the person, the camera of the scene stands still ---
-    const seek = stage.querySelector('#seek'), outline = stage.querySelector('#outline'), speed = stage.querySelector('#speed');
+    const seek = stage.querySelector('#seek'), outline = stage.querySelector('#outline'), speed = stage.querySelector('#speed'), spot = stage.querySelector('#spot');
     let met = false; // someone was found since the camera was opened or changed
     function follow(time, dt) {
       const place = live.update(time, dt);
@@ -143,8 +143,19 @@ export function startFlat({ settings, assets, voice, stage, live = null, tempo =
         setPicto(button('freeze'), live.frozen ? 'unfreeze' : 'freeze', live.frozen ? 'Kamera weiter' : 'Bild anhalten');
       }
       button('freeze').disabled = !place;
-      if (tempo) write(speed, live.speed);
+      if (tempo) showTest(place);
       return !!place;
+    }
+    // Test page: how fast it runs, and where the mouth was detected.
+    function showTest(place) {
+      const seen = !!place && place.mouthUp !== null;
+      spot.toggleAttribute('hidden', !seen);
+      write(speed, `${live.speed}${seen ? ` · Mund ${Math.round(place.mouthUp * 100)}, Kopf ${place.headScale.toFixed(1)}` : ''}`);
+      if (!seen) return;
+      const c = Math.cos(place.roll), s = Math.sin(place.roll);
+      const x = place.x + (place.mouthSide * c - place.mouthUp * s) * place.ppm;
+      spot.style.left = `${live.mirrored ? w - x : x}px`;
+      spot.style.top = `${place.y - (place.mouthSide * s + place.mouthUp * c) * place.ppm}px`;
     }
     function showMirror() {
       stage.classList.toggle('mirror', live.mirrored);
@@ -296,6 +307,7 @@ export function startFlat({ settings, assets, voice, stage, live = null, tempo =
         stage.classList.remove('live', 'mirror');
         outline.toggleAttribute('hidden', true);
         seek.hidden = true;
+        spot.toggleAttribute('hidden', true);
         bar.hidden = false;
       }
       if (failed) reject(failed); else resolve();
