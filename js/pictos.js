@@ -11,7 +11,7 @@ const person = (x, s = 1) => [
 const lens = [area(circle(20, 20, 14), '#dff2f7'), line(circle(20, 20, 14)), line('M31 31L42 42', 6)];
 const eye = [area('M4 24C12 11 36 11 44 24C36 37 12 37 4 24z', '#fff'), line('M4 24C12 11 36 11 44 24C36 37 12 37 4 24z'), area(circle(24, 24, 7), SEA), area(circle(24, 24, 3))];
 
-const SCREEN = '#bfe3ee';
+const SCREEN = '#bfe3ee', VIEWER = '#4f7f9c';
 const star = x => {
   const d = `M${Array.from({ length: 10 }, (_, i) => {
     const r = i % 2 ? 5.6 : 12.5, a = (i * Math.PI) / 5;
@@ -67,10 +67,13 @@ export const PICTOS = {
   einfach: [...star(42)],
   mittel: [...star(28), ...star(56)],
   genau: [...star(14), ...star(42), ...star(70)],
+  // someone with a headset looks at a person, whose organs show
   person: [
-    ...goggles(24),
-    area(circle(67, 8.5, 7), SKIN), area('M53 47V26q0-9 9-9h10q9 0 9 9v21z', SKIN),
-    line('M67 17v6', 2.6, PINK), area('M59 24q9-4 15 1 1 7-7 7-7 0-8-8z', RED), line('M61 36h11q3 2.5 0 4.5H62q-3 2 0 4h9', 3, PINK),
+    area(circle(18, 12, 8), VIEWER), area('M5 47V32q0-9 9-9h7q9 0 9 9v15z', VIEWER),
+    line('M10 11h12', 3), area('M21 5h9q4 0 4 4v5q0 4-4 4h-9q-2 0-2-2V7q0-2 2-2z'), line('M30 9v5', 3, SCREEN),
+    line('M39 12h1M44.5 15h1M50 18h1', 3, SEA),
+    area(circle(68, 8.5, 7), SKIN), area('M54 47V26q0-9 9-9h10q9 0 9 9v21z', SKIN),
+    line('M68 17v6', 2.6, PINK), area('M60 24q9-4 15 1 1 7-7 7-7 0-8-8z', RED), line('M62 36h11q3 2.5 0 4.5H63q-3 2 0 4h9', 3, PINK),
   ],
   figur: goggles(42),
   bildschirm: [

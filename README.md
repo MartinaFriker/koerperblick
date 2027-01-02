@@ -6,8 +6,8 @@ Design: `docs/superpowers/specs/2026-12-30-koerperblick-design.md`. Live: https:
 
 ## Using it
 
-- **Level:** 1 to 3 stars (`einfach`, `mittel`, `genau`: number of parts and length of the texts; no Latin names anywhere).
-- **View:** *Mit VR-Brille an einer reellen Person*, *Mit VR-Brille ohne reelle Person* (a figure in the room), *Am Laptop, Tablet oder Smartphone*.
+- **Level:** 1 to 3 stars for the Swiss school cycles 1 to 3 (`einfach`, `mittel`, `genau`: number of parts and length of the texts; no Latin names anywhere).
+- **View:** *Mit VR-Brille an einer echten Person im Raum*, *Mit VR-Brille ohne echte Person* (a figure in the room), *Am Laptop, Tablet oder Smartphone*.
 - Tap a part or its label: its name and explanation appear as text. *Vorlesen* (loudspeaker) reads the text on show. *Grösser* / *Kleiner* enlarges the part in its place.
 - *Hineinschauen* opens the front wall of hollow parts (gullet, stomach, bowel).
 - *Essen geben* offers an apple, bread and a banana. Screen: drag to the mouth or tap. Headset: take it with the trigger or a pinch (hold, or press once) and bring it to the mouth, or aim at the face and let go or press again; a pulsing arrow shows the mouth and turns green when the aim is good enough; the board works too. Then the whole way through the body is shown, the organ at work opens by itself. The numbered steps lead to any part of the journey. Tapping a part on the way explains it; *Weiter* goes on with the same step. A tap beside the figure changes nothing.
