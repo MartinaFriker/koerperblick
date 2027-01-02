@@ -83,10 +83,12 @@ export function figureMaterial(look) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false,
     uniforms: { uFull: { value: glass ? 1 : 0 } },
-    vertexShader: `attribute float inside; attribute float between; varying float vInside; varying float vRim; varying vec3 vN; varying vec3 vV;
-      void main() { vInside = inside; vRim = 1.0 - 0.8 * between; vec4 p = modelViewMatrix * vec4(position, 1.0); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }`,
+    vertexShader: `attribute float inside; attribute float between; attribute float head; varying float vFar; varying float vInside; varying float vRim; varying vec3 vN; varying vec3 vV;
+      void main() { vInside = inside; vRim = 1.0 - 0.8 * between; vec4 p = modelViewMatrix * vec4(position, 1.0);
+        vec2 eye = (inverse(modelViewMatrix) * vec4(0.0, 0.0, 0.0, 1.0)).xz; vFar = head * dot(normalize(position.xz + vec2(0.0, 0.03)), normalize(eye)); vN = normalMatrix * normal; vV = -p.xyz; gl_Position = projectionMatrix * p; }`,
     fragmentShader: glass
-      ? `varying float vRim; varying vec3 vN; varying vec3 vV; void main() { float f = 1.0 - (1.0 - abs(dot(normalize(vN), normalize(vV)))) * vRim;
+      ? `varying float vFar; varying float vRim; varying vec3 vN; varying vec3 vV; void main() { if (vFar < -0.22) discard; // the far ear does not shine through
+          float f = 1.0 - (1.0 - abs(dot(normalize(vN), normalize(vV)))) * vRim;
           gl_FragColor = vec4(mix(vec3(0.75, 0.9, 1.0), vec3(0.42, 0.6, 0.85), f), mix(0.6, 0.16, f)); }`
       : `uniform float uFull; varying float vInside; varying float vRim; varying vec3 vN; varying vec3 vV; void main() { float f = abs(dot(normalize(vN), normalize(vV)));
           float window = vInside * smoothstep(0.1, 0.75, f) * 0.62;
@@ -130,6 +132,7 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
     return THREE.MathUtils.smoothstep(y, 0.5, 0.72) * (1 - THREE.MathUtils.smoothstep(y, 0.82, 0.9)) * (1 - THREE.MathUtils.smoothstep(x, 0.02, 0.07));
   });
   figureGeometry.setAttribute('between', new THREE.BufferAttribute(between, 1));
+  figureGeometry.setAttribute('head', new THREE.BufferAttribute(new Float32Array(base.length / 3).map((_, i) => (base[i * 3 + 1] > 1.57 && base[i * 3 + 1] < 1.66 ? 1 : 0)), 1));
   const figureMesh = new THREE.Mesh(figureGeometry, keep(figureMaterial(look)));
   figureMesh.renderOrder = 0;
   group.add(figureMesh);

@@ -22,9 +22,11 @@ legend { font-weight: 700; font-size: 22px; padding: 0; margin-bottom: 10px; }
 .places span, .levels span { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: center; text-wrap: balance; }
 .places .choices { grid-template-columns: 104px 1fr 1fr; }
 .places p { margin: 0; font-weight: 700; font-size: 20px; line-height: 1.2; color: var(--sea); }
-.places .col { text-align: center; }
+.places .col { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.places p svg { width: 48px; height: 48px; flex: none; }
 .places .col:first-child { grid-column: 2; }
-.places .row { align-self: center; }
+.places .row { align-self: center; text-align: center; }
+.places .row svg { display: block; margin: 0 auto 4px; width: 60px; height: 60px; }
 .places span { gap: 12px; padding: 22px 16px 18px; }
 .places b { font-size: 20px; line-height: 1.25; }
 .places svg { width: 168px; height: 96px; }
@@ -112,8 +114,9 @@ footer { font-size: 14px; color: #4a6072; max-width: 70ch; }
   /* still a table: the headings of the rows stand above them */
   .places .choices { grid-template-columns: 1fr 1fr; }
   .places p { font-size: 17px; }
+  .places p svg, .places .row svg { width: 36px; height: 36px; margin: 0; }
   .places .col:first-child { grid-column: 1; }
-  .places .row { grid-column: 1 / 3; margin-top: 6px; padding-top: 8px; border-top: 2px solid #b9d3de; }
+  .places .row { display: flex; align-items: center; gap: 8px; grid-column: 1 / 3; margin-top: 6px; padding-top: 8px; border-top: 2px solid #b9d3de; }
   #steps em { display: none; }
   main { padding-top: 16px; }
   .lead { margin-bottom: 14px; }

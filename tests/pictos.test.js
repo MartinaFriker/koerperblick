@@ -16,5 +16,6 @@ test('pictos are complete drawings', () => {
     assert.ok(shapes.length > 0, name);
     for (const s of shapes) assert.ok(s.d.startsWith('M') && (s.fill || s.line), name);
   }
+  for (const [yes, no] of [['brille', 'keinebrille'], ['mensch', 'keinmensch']]) assert.deepEqual(PICTOS[no].slice(0, PICTOS[yes].length), PICTOS[yes], 'the same picture, crossed out');
   assert.match(pictoSvg('speak'), /^<svg[^>]+aria-hidden="true".*<path .*<\/svg>$/);
 });

@@ -118,3 +118,13 @@ test('only the crowns of the teeth show, set in gums', () => {
   assert.ok(Math.min(...gums.map(v => v[1])) < Math.min(...teeth.map(v => v[1])), 'lower teeth end in the gum');
   for (const v of gums) assert.ok(figureAt(v) < 0, `gum ${v}`);
 });
+
+test('the ears stand out softly and do not hang down like flaps', () => {
+  // The outline from the front: the outermost point of head and ear at a height.
+  const edge = y => { let out = 0; for (let z = -0.05; z < 0.02; z += 0.002) out = Math.max(out, cuts(y, z, 0.03, 0.11).at(-1) ?? 0); return out; };
+  const line = []; for (let y = 1.54; y <= 1.66; y += 0.002) line.push(edge(y));
+  const widest = 1.54 + line.indexOf(Math.max(...line)) * 0.002;
+  assert.ok(widest > 1.595 && widest < 1.63, `widest at ${widest}`);
+  assert.ok(Math.max(...line) - edge(1.66) > 0.006, 'there are ears');
+  for (let i = 1; i < line.length; i++) assert.ok(Math.abs(line[i] - line[i - 1]) < 0.0035, `step of ${line[i] - line[i - 1]} at ${1.54 + i * 0.002}`);
+});

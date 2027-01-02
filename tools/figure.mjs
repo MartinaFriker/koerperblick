@@ -68,12 +68,26 @@ function handAt(p) {
   return join(join(palm, fingers, 0.006), thumb, 0.01);
 }
 
+// An ear: an egg-shaped shell, fixed at its front edge and its lobe. It leans
+// back a little, stands off towards the back and has a shallow hollow.
+const LEAN = 0.2, OFF = 0.5; // radians
+function earAt(p) {
+  const y = p[1] - 1.603, x = p[0] - 0.068 - 0.2 * y, z = p[2] + 0.002; // the lobe lies closer to the head
+  const up = y * Math.cos(LEAN) - z * Math.sin(LEAN), back = -z * Math.cos(LEAN) - y * Math.sin(LEAN);
+  const along = back * Math.cos(OFF) + x * Math.sin(OFF), out = x * Math.cos(OFF) - back * Math.sin(OFF);
+  const wide = 0.0165 * (1 + 0.28 * Math.max(-1, Math.min(1, up / 0.03))); // narrower at the lobe
+  const rim = (Math.hypot((along - 0.011) / wide, up / 0.03) - 1) * 0.0165;
+  const shell = Math.hypot(Math.max(rim + 0.004, 0), out) - 0.004;
+  const hollow = ellipsoid([along, up, out], [0.0095, 0.001, 0.006], [0.0085, 0.016, 0.0055]);
+  return -join(-shell, hollow, 0.003);
+}
+
 // A head without a face: skull, cheeks and jaw, with only a hint of nose and ears.
 function headAt(p) {
   let d = join(ellipsoid(p, [0, 1.63, -0.004], [0.0755, 0.089, 0.096]), ellipsoid(p, [0, 1.573, 0.032], [0.06, 0.073, 0.063]), 0.04);
   d = join(d, ellipsoid(p, [0, 1.531, 0.047], [0.045, 0.036, 0.054]), 0.035);
   d = join(d, limb(p, [0, 1.6, 0.09], [0, 1.571, 0.1], 0.006, 0.0095), 0.022);
-  return join(d, ellipsoid(p, [0.0745, 1.59, -0.006], [0.0075, 0.028, 0.016]), 0.008);
+  return join(d, earAt(p), 0.01);
 }
 
 function footAt(p) {

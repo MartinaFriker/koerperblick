@@ -26,12 +26,12 @@
       <legend class="unseen">Ansicht</legend>
       <!-- Like a table. The headings repeat what every choice says itself, so they are only for the eyes. -->
       <div class="choices">
-        <p class="col" aria-hidden="true">Mit echter Person</p>
-        <p class="col" aria-hidden="true">Ohne Person</p>
-        <p class="row" aria-hidden="true">Mit VR‑Brille</p>
+        <p class="col" aria-hidden="true" data-picto="mensch">Mit echter Person</p>
+        <p class="col" aria-hidden="true" data-picto="keinmensch">Ohne Person</p>
+        <p class="row" aria-hidden="true" data-picto="brille">Mit VR‑Brille</p>
         <label><input type="radio" name="view" value="person"><span data-picto="person"><b>Mit VR‑Brille an einer echten Person im Raum</b></span></label>
         <label><input type="radio" name="view" value="figur"><span data-picto="figur"><b>Mit VR‑Brille ohne echte Person</b></span></label>
-        <p class="row" aria-hidden="true">Ohne VR‑Brille</p>
+        <p class="row" aria-hidden="true" data-picto="keinebrille">Ohne VR‑Brille</p>
         <label><input type="radio" name="view" value="kamera"><span data-picto="kamera"><b>Mit Tablet oder Smartphone an einer echten Person</b></span></label>
         <label><input type="radio" name="view" value="bildschirm"><span data-picto="bildschirm"><b>Am Laptop, Tablet oder Smartphone ohne echte Person</b></span></label>
       </div>

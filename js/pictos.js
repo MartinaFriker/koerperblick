@@ -28,7 +28,12 @@ const goggles = x => {
   ];
 };
 
+const human = [area(circle(24, 13, 9.5), VIEWER), area('M5 46V38q0-13 13-13h12q13 0 13 13v8z', VIEWER)];
+const crossed = [line('M6 6L42 42M42 6L6 42', 7, '#fff'), line('M6 6L42 42M42 6L6 42', 4, RED)];
+
 export const PICTOS = {
+  // headings of the start page: with and without headset or person
+  brille: goggles(24), keinebrille: [...goggles(24), ...crossed], mensch: human, keinmensch: [...human, ...crossed],
   // speaking
   speak: [area('M5 18h8l11-9v30l-11-9H5z'), line('M30 17q5 7 0 14', 4, SEA), line('M36 11q10 13 0 26', 4, SEA)],
   togglePause: [area('M12 8h8v32h-8zM28 8h8v32h-8z')],

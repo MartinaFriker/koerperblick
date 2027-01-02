@@ -287,7 +287,7 @@ function crowns(ids) {
 
 await MeshoptSimplifier.ready;
 // The figure needs no source files: "npm run figure" builds only this one.
-writeGlb({ figur: simplify(surface(figureAt, [-0.36, -0.03, -0.2], [0.36, 1.76, 0.2], 0.004), 24000) }, new URL('figur.glb', ASSETS), 'Körperblick');
+writeGlb({ figur: simplify(surface(figureAt, [-0.36, -0.03, -0.2], [0.36, 1.76, 0.2], 0.003), 26000) }, new URL('figur.glb', ASSETS), 'Körperblick');
 if (process.argv.includes('--figure')) process.exit();
 if (new Set(BOWEL).size !== 54) throw new Error('bowel pieces: ' + new Set(BOWEL).size);
 const cache = new Map();
