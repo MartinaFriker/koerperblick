@@ -1,7 +1,7 @@
 // Settings live only in the link; nothing is stored on the device.
 export const LEVELS = ['einfach', 'mittel', 'genau'];
 export const THEMES = ['verdauung'];
-export const VIEWS = ['person', 'figur', 'bildschirm'];
+export const VIEWS = ['person', 'figur', 'kamera', 'bildschirm'];
 // auto: the journey is read out by itself. knopf: only the loudspeaker button reads.
 export const SOUNDS = ['auto', 'knopf'];
 export const VOICES = ['thorsten', 'kerstin'];

@@ -8,7 +8,7 @@ const scripts = readdirSync(new URL('js/', ROOT), { recursive: true }).filter(f 
 
 test('the app loads nothing from other servers', () => {
   for (const f of ['index.html', 'sw.js', 'css/style.css', ...scripts]) {
-    assert.doesNotMatch(text(f), /(src|from|import\(|url\(|fetch\(|=|:)\s*['"(]*https?:\/\/(?!creativecommons\.org|diklusion-werkzeugbox\.ch)/, f);
+    assert.doesNotMatch(text(f), /(src|from|import\(|url\(|fetch\(|=|:)\s*['"(]*https?:\/\/(?!creativecommons\.org|www\.apache\.org|diklusion-werkzeugbox\.ch)/, f);
     assert.doesNotMatch(text(f), /jsdelivr|unpkg|googleapis/, f);
   }
 });
@@ -30,5 +30,5 @@ test('the body detection sends no usage reports and the camera page may only tal
   assert.doesNotMatch(code, /(?<!type\.)googleapis|gstatic|setInterval/); // type.googleapis.com is the name of a data type
   assert.doesNotMatch(text('vendor/mediapipe/vision_wasm_internal.js'), /googleapis|gstatic|sendBeacon/);
   for (const f of ['LICENSE', 'NOTICE']) assert.ok(existsSync(new URL(`vendor/mediapipe/${f}`, ROOT)), f);
-  assert.match(text('kamera-test.html'), /Content-Security-Policy" content="[^"]*connect-src 'self'/);
+  assert.match(text('index.html'), /Content-Security-Policy" content="[^"]*connect-src 'self'/);
 });

@@ -1,5 +1,6 @@
 // The version for computer, tablet and phone: turn the figure by dragging,
-// tap a part, zoom with the wheel, two fingers or the buttons.
+// tap a part, zoom with the wheel, two fingers or the buttons. With a camera
+// (live) the organs lie in the person in the picture instead of a figure.
 import * as THREE from 'three';
 import { createBodyView } from './body.js';
 import { createController } from './controller.js';
@@ -7,6 +8,7 @@ import { partsFor } from './content.js';
 import { defaultFit } from './fit.js';
 import { frameBody, isTap } from './framing.js';
 import { addLights } from './scene.js';
+import { createHolder } from './camera/holder.js';
 import { setPicto, pictoSvg } from './pictos.js';
 
 const TOP = 1.76, BOTTOM = 0.72; // the part of the body that must be visible, metres
@@ -14,8 +16,9 @@ const WIDE = 1.5, NARROW = 0.94; // room for body and labels: normal, and on an 
 const LABEL = 22; // smallest height of a label, pixels
 const NEAR = [[0, 0], [0, -14], [0, 14], [-14, 0], [14, 0]]; // a finger may miss by this much
 
-export function startFlat({ settings, assets, voice, stage }) {
-  return new Promise(resolve => {
+// live: an opened camera, see camera/live.js. tempo: show how fast it runs.
+export function startFlat({ settings, assets, voice, stage, live = null, tempo = false }) {
+  return new Promise((resolve, reject) => {
     const caption = stage.querySelector('#caption'), steps = stage.querySelector('#steps'), list = stage.querySelector('#parts');
     const bar = stage.querySelector('#bar'), told = stage.querySelector('#told'), tip = stage.querySelector('#tip');
     const button = name => stage.querySelector(`[data-do="${name}"]`);
@@ -24,16 +27,17 @@ export function startFlat({ settings, assets, voice, stage }) {
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     const canvas = renderer.domElement;
     canvas.setAttribute('role', 'img');
-    canvas.setAttribute('aria-label', 'Figur mit den Organen der Verdauung. Die Liste der Körperteile folgt.');
-    stage.prepend(canvas);
+    canvas.setAttribute('aria-label', live ? 'Kamerabild mit den Organen der Verdauung in der Person. Die Liste der Körperteile folgt.' : 'Figur mit den Organen der Verdauung. Die Liste der Körperteile folgt.');
+    if (live) stage.querySelector('video').after(canvas); else stage.prepend(canvas);
     const scene = new THREE.Scene();
     addLights(scene);
-    const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 20);
-    const view = createBodyView({ ...assets, level: settings.level, look: 'glas', calm });
+    const camera = new THREE.PerspectiveCamera(live ? 40 : 28, 1, 0.05, 60);
+    const view = createBodyView({ ...assets, level: settings.level, look: live ? 'fenster' : 'glas', clearFace: !!live, calm });
+    const holder = live ? createHolder(view) : null;
     let turn = 0;
     const placed = () => view.setFit(defaultFit([0, 0, 0], turn, view.top));
     placed();
-    scene.add(view.group);
+    scene.add(holder?.group ?? view.group);
 
     list.replaceChildren(...partsFor(assets.theme, settings.level).map(p => {
       const b = document.createElement('button');
@@ -89,6 +93,7 @@ export function startFlat({ settings, assets, voice, stage }) {
       renderer.setPixelRatio(Math.min(2, devicePixelRatio));
       renderer.setSize(w, h);
       camera.aspect = w / h;
+      if (live) { camera.updateProjectionMatrix(); live.resized(); }
     }
     function frame(dt) {
       const at = bar.getBoundingClientRect(), box = stage.getBoundingClientRect();
@@ -113,6 +118,43 @@ export function startFlat({ settings, assets, voice, stage }) {
     }
     resize();
 
+    // --- camera: the body follows the person, the camera of the scene stands still ---
+    const seek = stage.querySelector('#seek'), outline = stage.querySelector('#outline'), speed = stage.querySelector('#speed');
+    let met = false; // someone was found since the camera was opened or changed
+    function follow(time, dt) {
+      const place = live.update(time, dt);
+      holder.put(place, camera, w, h);
+      if (place) {
+        met = true;
+        // A leaning person brings the labels at the head closer to the edge.
+        view.setLabelLimit(Math.max(0.15, Math.min(place.x, w - place.x) / place.ppm - 0.02 - 0.4 * Math.abs(Math.sin(place.roll))));
+        view.setLabelSize(LABEL / place.ppm);
+      }
+      outline.toggleAttribute('hidden', met);
+      bar.hidden = !met;
+      seek.hidden = !!place;
+      seek.className = met ? 'short' : '';
+      write(seek, place ? '' : 'Ich suche die Person. Kopf und Hüfte müssen im Bild sein.');
+      const still = live.frozen ? 'true' : 'false';
+      if (button('freeze').getAttribute('aria-pressed') !== still) {
+        button('freeze').setAttribute('aria-pressed', still);
+        setPicto(button('freeze'), live.frozen ? 'unfreeze' : 'freeze', live.frozen ? 'Kamera weiter' : 'Bild anhalten');
+      }
+      button('freeze').disabled = !place;
+      if (tempo) write(speed, live.speed);
+      return !!place;
+    }
+    function showMirror() {
+      stage.classList.toggle('mirror', live.mirrored);
+      view.setMirror(live.mirrored);
+    }
+    stage.classList.toggle('live', !!live);
+    stage.querySelector('#camera').hidden = !live;
+    speed.hidden = !live || !tempo;
+    if (live) showMirror();
+    // In a mirrored picture left and right are swapped.
+    const across = (x, box) => (live?.mirrored ? box.left + box.right - x : x);
+
     // --- pointer: drag turns, a short press taps, two fingers zoom ---
     const events = new AbortController();
     const on = (target, type, f, options) => target.addEventListener(type, f, { signal: events.signal, ...options });
@@ -124,7 +166,7 @@ export function startFlat({ settings, assets, voice, stage }) {
     function partAt(x, y, type) {
       const box = canvas.getBoundingClientRect();
       for (const [dx, dy] of type === 'mouse' ? NEAR.slice(0, 1) : NEAR) {
-        raycaster.setFromCamera(new THREE.Vector2(((x + dx - box.left) / box.width) * 2 - 1, 1 - ((y + dy - box.top) / box.height) * 2), camera);
+        raycaster.setFromCamera(new THREE.Vector2(((across(x + dx, box) - box.left) / box.width) * 2 - 1, 1 - ((y + dy - box.top) / box.height) * 2), camera);
         const hit = view.pick(raycaster);
         if (hit) return hit.id;
       }
@@ -154,7 +196,7 @@ export function startFlat({ settings, assets, voice, stage }) {
         return;
       }
       if (!isTap(Math.hypot(p.x - p.from[0], p.y - p.from[1]), e.pointerType)) dragged = true;
-      if (dragged) { turn += dx * 0.008; placed(); tipOver(); }
+      if (dragged && !live) { turn += dx * 0.008; placed(); tipOver(); }
     });
     const release = e => {
       if (pointers.delete(e.pointerId) && e.type === 'pointerup' && pointers.size === 0 && !dragged) controller.tap(partAt(e.clientX, e.clientY, e.pointerType));
@@ -165,18 +207,18 @@ export function startFlat({ settings, assets, voice, stage }) {
     on(window, 'resize', resize);
     on(window, 'keydown', e => {
       if (e.key === 'Escape') { if (now.canBack) controller.back(); else leave(); } // one level at a time
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { turn += e.key === 'ArrowLeft' ? -0.2 : 0.2; placed(); tipOver(); } else return;
+      else if (!live && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { turn += e.key === 'ArrowLeft' ? -0.2 : 0.2; placed(); tipOver(); } else return;
       e.preventDefault();
     });
     on(window, 'popstate', () => leave()); // the browser's back button or gesture
-    on(document, 'visibilitychange', () => { if (document.hidden) controller.hold(); });
+    on(document, 'visibilitychange', () => { if (document.hidden) controller.hold(); else live?.wake(); });
 
     // --- giving food: drag it to the mouth, or just tap it ---
     const mouth = new THREE.Vector3();
     function mouthOnPage() {
       view.mouth(mouth).project(camera);
       const box = canvas.getBoundingClientRect();
-      return [box.left + ((mouth.x + 1) / 2) * box.width, box.top + ((1 - mouth.y) / 2) * box.height];
+      return [across(box.left + ((mouth.x + 1) / 2) * box.width, box), box.top + ((1 - mouth.y) / 2) * box.height];
     }
     let flying = null, dragging = null;
     async function fly(ghost, [x, y], size) {
@@ -213,7 +255,11 @@ export function startFlat({ settings, assets, voice, stage }) {
       on(b, 'click', e => { if (e.detail === 0) controller.give(b.dataset.food); });
     }
 
-    const actions = { ...controller, plus: () => controller.zoomBy(1.4), minus: () => controller.zoomBy(1 / 1.4), leave };
+    const actions = { ...controller, plus: () => controller.zoomBy(1.4), minus: () => controller.zoomBy(1 / 1.4), leave,
+      freeze: () => live.setFrozen(!live.frozen),
+      flip: () => { met = false; live.flip().then(() => { if (!events.signal.aborted) showMirror(); }).catch(e => { console.error(e); failed = e; leave(); }); },
+    };
+    let failed = null; // the camera was lost: the start page says why
     on(stage, 'click', e => {
       const { do: name, step, part } = e.target.closest?.('button')?.dataset ?? {};
       if (name) actions[name]();
@@ -225,13 +271,13 @@ export function startFlat({ settings, assets, voice, stage }) {
     renderer.setAnimationLoop(time => {
       const dt = Math.min(0.1, (time - before) / 1000);
       before = time;
-      frame(dt);
-      view.update(dt, camera, controller.progress()?.t ?? 0);
+      if (live) { if (follow(time, dt)) view.update(dt, camera, controller.progress()?.t ?? 0); }
+      else { frame(dt); view.update(dt, camera, controller.progress()?.t ?? 0); }
       renderer.render(scene, camera);
     });
     controller.close(); // sets the first texts and button states
     tip.textContent = assets.theme.tips[matchMedia('(pointer: coarse)').matches ? 'finger' : 'maus'];
-    tip.hidden = false;
+    tip.hidden = !!live;
     button('speak').focus({ preventScroll: true });
 
     function leave() {
@@ -244,7 +290,14 @@ export function startFlat({ settings, assets, voice, stage }) {
       view.dispose();
       renderer.dispose();
       canvas.remove();
-      resolve();
+      if (live) {
+        live.close();
+        stage.classList.remove('live', 'mirror');
+        outline.toggleAttribute('hidden', true);
+        seek.hidden = true;
+        bar.hidden = false;
+      }
+      if (failed) reject(failed); else resolve();
     }
   });
 }

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { parseSettings, serializeSettings, LEVELS, VIEWS, VOICES } from '../js/settings.js';
 
 const DEFAULTS = { level: 'einfach', theme: 'verdauung', view: 'bildschirm', sound: 'auto', voice: 'thorsten' };
@@ -17,4 +18,9 @@ test('round trip for every combination', () => {
     const s = { ...DEFAULTS, level, view, sound, voice };
     assert.deepEqual(parseSettings('?' + serializeSettings(s)), s);
   }
+});
+test('the start page offers every view, with and without a real person', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.deepEqual([...html.matchAll(/name="view" value="([^"]+)"/g)].map(m => m[1]).sort(), [...VIEWS].sort());
+  assert.ok(VIEWS.includes('kamera'));
 });

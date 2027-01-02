@@ -63,6 +63,10 @@ export const PICTOS = {
   kuerzer: [...person(17), area(circle(17, 26, 5), PINK), line('M38 38V12M31 18l7-8 7 8', 4)],
   drehenlinks: [line('M39 32C35 14 15 12 10 27', 5), area('M2 22l16 1-9 13z')],
   drehenrechts: [line('M9 32C13 14 33 12 38 27', 5), area('M46 22l-16 1 9 13z')],
+  // camera
+  freeze: [area('M9 15h7l3-5h10l3 5h7q3 0 3 3v17q0 3-3 3H9q-3 0-3-3V18q0-3 3-3z'), line('M20.5 20v12M27.5 20v12', 4, '#fff')],
+  unfreeze: [area('M9 15h7l3-5h10l3 5h7q3 0 3 3v17q0 3-3 3H9q-3 0-3-3V18q0-3 3-3z'), area('M20 19l11 7-11 7z', '#ffd54d')],
+  flip: [line('M10 22a14 14 0 0 1 25-7M38 26a14 14 0 0 1-25 7'), area('M37 6v11H26zM11 42V31h11z')],
   // start page: wider than high, see WIDE
   einfach: [...star(42)],
   mittel: [...star(28), ...star(56)],
@@ -76,6 +80,13 @@ export const PICTOS = {
     line('M68 17v6', 2.6, PINK), area('M60 24q9-4 15 1 1 7-7 7-7 0-8-8z', RED), line('M62 36h11q3 2.5 0 4.5H63q-3 2 0 4h9', 3, PINK),
   ],
   figur: goggles(42),
+  // two hands hold a tablet, which shows a person with organs
+  kamera: [
+    area('M27 2h30q5 0 5 5v34q0 5-5 5H27q-5 0-5-5V7q0-5 5-5z'), area('M28 6h28q2 0 2 2v32q0 2-2 2H28q-2 0-2-2V8q0-2 2-2z', SCREEN),
+    area(circle(42, 13.5, 5), SKIN), area('M31 42V27q0-7 7-7h8q7 0 7 7v15z', SKIN),
+    area('M36 26q6-3 11 1 0 5-5 5-5 0-6-6z', RED), line('M38 35h8q2 2 0 3.5h-8', 2.4, PINK),
+    line('M13 31q8-4 11 1M71 31q-8-4-11 1', 7, VIEWER),
+  ],
   bildschirm: [
     area('M8 9h34v24H8z', SCREEN), line('M8 9h34v24H8z', 3.5), line('M3 38h44', 5),
     area('M53 13h16v25H53z', SCREEN), line('M53 13h16v25H53z', 3.5),
@@ -83,7 +94,7 @@ export const PICTOS = {
   ],
 };
 
-const WIDE = ['einfach', 'mittel', 'genau', 'person', 'figur', 'bildschirm'];
+const WIDE = ['einfach', 'mittel', 'genau', 'person', 'figur', 'kamera', 'bildschirm'];
 
 export function pictoSvg(name) {
   const paths = PICTOS[name].map(s => (s.fill ? `<path fill="${s.fill}" d="${s.d}"/>`

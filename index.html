@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- The browser itself blocks every connection to another server. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:">
 <title>Körperblick – Verdauung</title>
 <meta name="theme-color" content="#12304a">
 <link rel="stylesheet" href="css/style.css">
@@ -25,7 +27,8 @@
       <div class="choices">
         <label><input type="radio" name="view" value="person"><span data-picto="person"><b>Mit VR‑Brille an einer echten Person im Raum</b></span></label>
         <label><input type="radio" name="view" value="figur"><span data-picto="figur"><b>Mit VR‑Brille ohne echte Person</b></span></label>
-        <label><input type="radio" name="view" value="bildschirm"><span data-picto="bildschirm"><b>Am Laptop, Tablet oder Smartphone</b></span></label>
+        <label><input type="radio" name="view" value="kamera"><span data-picto="kamera"><b>Mit Tablet oder Smartphone an einer echten Person</b></span></label>
+        <label><input type="radio" name="view" value="bildschirm"><span data-picto="bildschirm"><b>Am Laptop, Tablet oder Smartphone ohne echte Person</b></span></label>
       </div>
     </fieldset>
     <div id="message" role="status" hidden><p></p><button type="button" id="onscreen" hidden>Ohne Brille starten</button></div>
@@ -57,13 +60,22 @@
       <a href="https://creativecommons.org/licenses/by/4.0/deed.de">CC Attribution 4.0 International</a>.
       Für diese App vereinfacht, zusammengefasst, verschoben und eingefärbt; Figur, Zahnfleisch, Magenschleimhaut, After und Blutbahnen (stark vereinfacht) sind ergänzt.</p>
     <p>Die Stimmen kommen vom Computer: «Kerstin» und «Thorsten», beide frei verwendbar (CC0), gesprochen mit dem Programm Piper.</p>
-    <p>Gezeigt wird ein Durchschnittskörper, nicht das wirkliche Innere der Person. Die App speichert und sendet keine Bilder.</p>
+    <p>Gezeigt wird ein Durchschnittskörper, nicht das wirkliche Innere der Person. Die App speichert und sendet keine Bilder. Mit Tablet oder Smartphone wird das Kamerabild nur auf dem Gerät ausgewertet, damit die Organe am richtigen Ort liegen.</p>
+    <p>Körpererkennung: MediaPipe von Google, Lizenz <a href="https://www.apache.org/licenses/LICENSE-2.0">Apache 2.0</a>, geändert: Sie meldet keine Nutzungsdaten.</p>
     <p><a href="https://diklusion-werkzeugbox.ch/impressum.html" target="_blank" rel="noopener">Impressum und Datenschutz</a></p>
   </footer>
 </main>
 <div id="stage" hidden>
+  <video id="video" playsinline muted hidden aria-label="Kamerabild"></video>
   <nav id="parts" aria-label="Körperteile"></nav>
   <p id="tip" hidden></p>
+  <svg id="outline" viewBox="-28 -5 56 99" aria-hidden="true" hidden><path d="M-22 92V42q0-13 15-15 3-1 2-4-7-6-7-13Q-12-3 0-3t12 13q0 7-7 13-1 3 2 4 15 2 15 15v50z" fill="none" stroke="#fff" stroke-width="1.2" stroke-dasharray="4 3" stroke-linecap="round"/></svg>
+  <p id="seek" role="status" hidden></p>
+  <div id="camera" hidden>
+    <button data-do="freeze" data-picto="freeze"><em>Bild anhalten</em></button>
+    <button data-do="flip" data-picto="flip"><em>Kamera wechseln</em></button>
+  </div>
+  <p id="speed" hidden></p>
   <div id="bar">
     <div id="told">
       <ol id="steps" aria-label="Schritte der Reise" hidden></ol>

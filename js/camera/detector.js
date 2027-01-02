@@ -12,10 +12,18 @@ export async function createDetector({ delegate = 'GPU' } = {}) {
     runningMode: 'VIDEO', numPoses: 1,
   });
   let used = delegate, landmarker;
-  try { landmarker = await create(used); } catch (e) {
+  // The first detection takes seconds: do it while loading, with an empty picture.
+  const empty = document.createElement('canvas');
+  empty.width = empty.height = 256;
+  empty.getContext('2d').fillRect(0, 0, 256, 256);
+  try {
+    landmarker = await create(used);
+    landmarker.detectForVideo(empty, performance.now());
+  } catch (e) {
     if (used === 'CPU') throw e;
     console.warn('Detection without graphics chip:', e);
     landmarker = await create(used = 'CPU');
+    landmarker.detectForVideo(empty, performance.now());
   }
   return {
     used,
