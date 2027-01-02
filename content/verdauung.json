@@ -266,7 +266,7 @@
       "hollow": true,
       "levels": {
         "einfach": {
-          "text": "Das ist der Dünndarm. Er ist sehr lang. Hier holt der Körper die Energie aus dem Essen.",
+          "text": "Das ist der Dünndarm. Er ist sehr lang. Hier holt der Körper aus dem Essen, was er braucht.",
           "meshes": [
             "duenndarm",
             "zwoelffingerdarm"
@@ -277,7 +277,7 @@
           ]
         },
         "mittel": {
-          "text": "Der Dünndarm ist mehrere Meter lang. Hier gehen die Nährstoffe aus dem Essen ins Blut.",
+          "text": "Der Dünndarm ist mehrere Meter lang. Hier gehen die Nährstoffe aus dem Essen ins Blut. Nährstoffe sind die Teile im Essen, die dein Körper braucht.",
           "meshes": [
             "duenndarm",
             "zwoelffingerdarm"
@@ -473,9 +473,9 @@
       "from": "duenndarm",
       "to": "dickdarm",
       "text": {
-        "einfach": "Der Brei kommt in den Dünndarm. Hier holt der Körper die Energie aus dem Essen.",
+        "einfach": "Der Brei kommt in den Dünndarm. Hier holt der Körper aus dem Essen, was er braucht.",
         "mittel": "Im Dünndarm wird der Brei in winzige Teile zerlegt. Die Nährstoffe gehen ins Blut. Das Blut verteilt sie im ganzen Körper, dort wo sie gebraucht werden.",
-        "genau": "Im Dünndarm kommen Gallensaft und Bauchspeichel dazu. Sie helfen, Fett, Eiweiss und Stärke zu zerlegen. Die Nährstoffe gehen durch die Darmwand, die meisten direkt ins Blut."
+        "genau": "Im Dünndarm kommen Gallensaft und Bauchspeichel dazu. Sie helfen, Fett, Eiweiss und Stärke zu zerlegen. Die meisten Nährstoffe gehen durch die Darmwand direkt ins Blut. Das Blut bringt sie zuerst zur Leber und dann in den ganzen Körper."
       }
     },
     {
