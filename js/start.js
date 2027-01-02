@@ -65,14 +65,20 @@ function load() {
     .finally(() => { startButton.disabled = false; startButton.textContent = assets ? 'Starten' : 'Nochmals laden'; });
 }
 
-// The body detection is large (about 6 MB to load), so only for those who use it.
+// The body detection is large (about 9 MB to load), so only for those who use it.
 let kit = null, kitLoading = null;
 function loadCamera() {
   if (kit || kitLoading) return kitLoading;
   startButton.disabled = true;
   startButton.textContent = 'Lädt …';
   kitLoading = Promise.all([import('./camera/detector.js'), import('./camera/live.js')])
-    .then(async ([d, l]) => { kit = { detector: await d.createDetector({ delegate: query.get('erkennung') === 'cpu' ? 'CPU' : 'GPU' }), createLive: l.createLive }; })
+    .then(async ([d, l]) => { kit = { detector: await d.createDetector({
+      delegate: { cpu: 'CPU', gpu: 'GPU' }[query.get('erkennung')],
+      onProgress: p => {
+        const text = p < 1 ? `Lädt … ${Math.floor(p * 100)} %` : 'Gleich bereit …';
+        if (startButton.textContent !== text) startButton.textContent = text;
+      },
+    }), createLive: l.createLive }; })
     .catch(e => { console.error(e); if (settings.view === 'kamera') showMessage('Die Körpererkennung konnte nicht geladen werden. Prüfe die Internetverbindung und tippe nochmals auf «Starten».'); })
     .finally(() => { kitLoading = null; startButton.disabled = false; startButton.textContent = 'Starten'; });
   return kitLoading;

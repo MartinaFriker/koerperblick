@@ -3,7 +3,7 @@
 import { voiceLines, voiceFile } from './js/content.js';
 import { VOICES } from './js/settings.js';
 
-const VERSION = 'v13';
+const VERSION = 'v14';
 const APP_PREFIX = 'koerperblick-app-';
 const APP_CACHE = APP_PREFIX + VERSION;
 // The body detection is large and only needed with the camera: kept from its first use on.
@@ -13,7 +13,7 @@ const OLD_LIB_CACHE = 'koerperblick-libs'; // up to v5 the 3D library came from 
 const APP_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'content/verdauung.json',
   'js/start.js', 'js/settings.js', 'js/messages.js', 'js/framing.js', 'js/scene.js', 'js/body.js', 'js/labels.js', 'js/food.js', 'js/blood.js', 'js/blood-view.js', 'js/food-models.js', 'js/smooth.js', 'js/pictos.js', 'js/fit.js',
-  'js/zoom.js', 'js/sequence.js', 'js/audio.js', 'js/content.js', 'js/controller.js', 'js/flat.js', 'js/camera/pose-fit.js', 'js/camera/detector.js', 'js/camera/live.js', 'js/camera/holder.js',
+  'js/zoom.js', 'js/sequence.js', 'js/audio.js', 'js/content.js', 'js/controller.js', 'js/flat.js', 'js/camera/pose-fit.js', 'js/camera/detector.js', 'js/camera/loading.js', 'js/camera/live.js', 'js/camera/holder.js',
   'js/xr/session.js', 'js/xr/board.js', 'js/xr/fit-flow.js', 'js/xr/panel.js', 'js/xr/meal.js', 'js/xr/pointer.js',
   'assets/verdauung.glb', 'assets/verdauung-path.json', 'assets/figur.glb', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon.svg',
   'vendor/three/build/three.module.min.js', 'vendor/three/examples/jsm/loaders/GLTFLoader.js', 'vendor/three/examples/jsm/utils/BufferGeometryUtils.js',
