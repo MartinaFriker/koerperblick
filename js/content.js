@@ -8,6 +8,9 @@ export function partsFor(theme, level) {
 
 export const partText = (theme, id, level) => theme.parts.find(p => p.id === id).levels[level].text;
 
+// Where the recording of a line is.
+export const voiceFile = (voice, key) => `assets/voice/${voice}/${key}.m4a`;
+
 // Every sentence the app can speak; the key is also the file name.
 export function voiceLines(theme) {
   return [

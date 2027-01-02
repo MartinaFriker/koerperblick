@@ -1,10 +1,10 @@
 // Start page: choose level and view, then start on the screen or in the headset.
 import { parseSettings, serializeSettings } from './settings.js';
 import { createLoader, createVoice, createDeviceVoice } from './audio.js';
+import { voiceFile } from './content.js';
 import { addPictos } from './pictos.js';
 import { startError, headsetAddress } from './messages.js';
 
-const VOICE_FOLDER = 'assets/voice/platzhalter/';
 const $ = id => document.getElementById(id);
 const form = $('form'), startButton = $('start'), message = $('message');
 const emulate = new URLSearchParams(location.search).has('emulate');
@@ -21,14 +21,22 @@ function showMessage(text, offerScreen = false) {
 function refresh() {
   form.elements.level.value = settings.level;
   form.elements.view.value = settings.view;
+  form.elements.voice.value = settings.voice;
   form.elements.sound.checked = settings.sound === 'auto';
   $('link').value = `${location.origin}${location.pathname}?${serializeSettings(settings)}`;
 }
-form.addEventListener('change', () => {
-  settings = { ...settings, level: form.elements.level.value, view: form.elements.view.value, sound: form.elements.sound.checked ? 'auto' : 'knopf' };
+form.addEventListener('change', event => {
+  settings = { ...settings, level: form.elements.level.value, view: form.elements.view.value, voice: form.elements.voice.value, sound: form.elements.sound.checked ? 'auto' : 'knopf' };
   refresh();
+  if (event.target.name === 'voice') listen();
   if (settings.view !== 'bildschirm' && !arReady) headsetHint(); else showMessage('');
 });
+// A choice of voice is heard at once.
+const sample = new Audio();
+function listen() {
+  sample.src = voiceFile(settings.voice, 'teil-magen-mittel');
+  sample.play().catch(() => {});
+}
 const headsetHint = () => showMessage(`Dafür brauchst du eine VR-Brille, zum Beispiel die Meta Quest 3. Öffne dort im Browser diese Adresse, deine Auswahl ist schon dabei: ${headsetAddress(location, settings)}`, true);
 $('onscreen').addEventListener('click', () => { settings.view = 'bildschirm'; refresh(); start(); });
 
@@ -59,9 +67,10 @@ async function start() {
   if (settings.view !== 'bildschirm' && !arReady) { headsetHint(); return; }
   busy = true;
   showMessage('');
+  sample.pause();
   const ctx = new AudioContext();
   ctx.resume();
-  const voice = createVoice(ctx, createLoader(ctx, VOICE_FOLDER), { device: createDeviceVoice() });
+  const voice = createVoice(ctx, createLoader(ctx, key => voiceFile(settings.voice, key)), { device: createDeviceVoice() });
   try {
     if (settings.view === 'bildschirm') {
       $('home').hidden = true;

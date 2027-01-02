@@ -16,7 +16,6 @@ test('only this app\'s old saved files are deleted', () => {
   assert.match(sw, /key\.startsWith\(APP_PREFIX\) && key !== APP_CACHE/);
   assert.match(sw, /APP_PREFIX = 'koerperblick-app-'/);
 });
-test('the voice folder is the same for playing and for saving', () => {
-  const folder = readFileSync(new URL('js/start.js', root), 'utf8').match(/VOICE_FOLDER = '([^']+)'/)[1];
-  assert.ok(sw.includes(`VOICE_FOLDER = '${folder}'`));
+test('both voices are saved for offline use', () => {
+  assert.match(sw, /VOICES\.flatMap\(v => voiceLines\(theme\)\.map\(l => voiceFile\(v, l\.key\)\)\)\.map\(f => app\.add\(f\)\)/);
 });

@@ -2,7 +2,7 @@
 
 A web app for the Meta Quest 3 (WebXR, runs in the Quest browser): the inside of the body appears on a real person standing in front of the viewer. First topic: digestion. It also runs on a computer, tablet or phone with a neutral figure. App texts are in High German with Swiss spelling.
 
-Design: `docs/superpowers/specs/2026-12-30-koerperblick-design.md`. Live: https://martinafriker.github.io/koerperblick/ (test version without recorded voice).
+Design: `docs/superpowers/specs/2026-12-30-koerperblick-design.md`. Live: https://martinafriker.github.io/koerperblick/.
 
 ## Using it
 
@@ -21,11 +21,11 @@ The person stands still, facing the viewer, arms slightly away from the body. Ai
 
 ## Changing texts
 
-Edit `docs/texte-verdauung.md`, then run `npm run content` and `npm test`. New texts need new recordings.
+Edit `docs/texte-verdauung.md`, then run `npm run content` and `npm test`. New texts need new recordings: `npm run voice`.
 
 ## Voice
 
-One file per line: `assets/voice/<folder>/<key>.m4a`. `npm run voice` creates a **placeholder** with the Mac's own voice; it is git-ignored and must not be published. Before publishing, put real recordings in a new folder, set `VOICE_FOLDER` in `js/start.js` and `sw.js`, and run `node tools/make-voice.mjs --check <folder>` to list what is missing. Without a recording, a German voice of the device speaks (only voices that work without internet); if there is none, as may be the case on the headset, the text is shown.
+Two free voices, chosen on the start page: Thorsten and Kerstin (both CC0), spoken by [Piper](https://github.com/OHF-Voice/piper1-gpl). One file per line: `assets/voice/<voice>/<key>.m4a`. After a change of texts run `npm run voice` (macOS, `uv`); a test fails as long as recordings and texts differ. It needs the `.onnx` and `.onnx.json` files of `de_DE-kerstin-low` and `de_DE-thorsten-high` from [piper-voices](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE) in `tools/source/voices/`. Words with ss: see `tools/spoken.mjs`. If a recording is missing, a German voice of the device speaks; without one, the text is shown.
 
 ## 3D model
 
@@ -41,7 +41,7 @@ No build step for the app. Serve the folder, e.g. `python3 -m http.server 8648`;
 
 ### To check on a real headset
 
-- Is there a German device voice? Can the food be grabbed with controllers and with bare hands?
+- Are both voices loud and clear enough? Can the food be grabbed with controllers and with bare hands?
 - Does the body fit an adult and a child? Do the organs seem to be inside the body?
 - Is the picture smooth (72 frames per second), also on *Genau*?
 - Are labels and board readable? Does it work with bare hands?

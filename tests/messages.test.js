@@ -12,7 +12,7 @@ test('each reason for a failed start has its own message with a next step', () =
 });
 test('the address for the headset keeps the choice and stays short', () => {
   const at = { host: 'x.ch', pathname: '/k/' };
-  assert.equal(headsetAddress(at, { level: 'genau', view: 'person', sound: 'auto', theme: 'verdauung' }), 'x.ch/k/?level=genau');
-  assert.equal(headsetAddress(at, { level: 'einfach', view: 'person', sound: 'auto', theme: 'verdauung' }), 'x.ch/k/');
-  assert.equal(headsetAddress(at, { level: 'einfach', view: 'figur', sound: 'knopf', theme: 'verdauung' }), 'x.ch/k/?view=figur&sound=knopf');
+  assert.equal(headsetAddress(at, { level: 'genau', view: 'person', sound: 'auto', theme: 'verdauung', voice: 'thorsten' }), 'x.ch/k/?level=genau');
+  assert.equal(headsetAddress(at, { level: 'einfach', view: 'person', sound: 'auto', theme: 'verdauung', voice: 'thorsten' }), 'x.ch/k/');
+  assert.equal(headsetAddress(at, { level: 'einfach', view: 'figur', sound: 'knopf', theme: 'verdauung', voice: 'kerstin' }), 'x.ch/k/?view=figur&sound=knopf&voice=kerstin');
 });

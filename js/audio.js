@@ -104,11 +104,11 @@ export function createVoice(ctx, load, { secondsPerWord, minimum, device } = {})
 }
 
 // Loads recordings on demand and keeps them.
-export function createLoader(ctx, baseUrl) {
+export function createLoader(ctx, address) { // address(key): where the file is
   const cache = new Map();
   return key => {
     if (!cache.has(key)) {
-      cache.set(key, fetch(`${baseUrl}${key}.m4a`)
+      cache.set(key, fetch(address(key))
         .then(r => (r.ok ? r.arrayBuffer() : Promise.reject(new Error(`${key}: HTTP ${r.status}`))))
         .then(b => ctx.decodeAudioData(b))
         .catch(e => { console.warn('no recording', e.message); return null; }));

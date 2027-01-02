@@ -77,6 +77,6 @@ Diese Sätze werden nur angezeigt, nicht gesprochen.
 | Hinweis Hand | Drücken: Daumen und Zeigefinger zusammen. |
 | Hinweis Anpassen | Steuerknüppel: rechts verschieben, links Breite und Bauchhöhe ändern. |
 | Hinweis Vergrössern | Steuerknüppel nach vorn: vergrössern. |
-| Hinweis Drehen | Figur drehen: beide Tasten halten und die Hände drehen. |
+| Hinweis Drehen | Figur drehen: beide Tasten halten, eine Hand nach vorn, die andere nach hinten. |
 
 **Knöpfe:** Vorlesen · Pause · Weiter · Nochmals · Grösser · Kleiner · Zurück · Essen geben · Hineinschauen · Schliessen · Apfel · Brot · Banane · Los · Passt · Neu anpassen · Abbrechen · Beenden

@@ -1,12 +1,12 @@
 // Service worker (module): makes the app work offline and installable.
 // Bump VERSION on every change to the app's files.
-import { voiceLines } from './js/content.js';
+import { voiceLines, voiceFile } from './js/content.js';
+import { VOICES } from './js/settings.js';
 
-const VERSION = 'v7';
+const VERSION = 'v8';
 const APP_PREFIX = 'koerperblick-app-';
 const APP_CACHE = APP_PREFIX + VERSION;
 const OLD_LIB_CACHE = 'koerperblick-libs'; // up to v5 the 3D library came from another server
-const VOICE_FOLDER = 'assets/voice/platzhalter/';
 const APP_FILES = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css', 'content/verdauung.json',
   'js/start.js', 'js/settings.js', 'js/messages.js', 'js/framing.js', 'js/scene.js', 'js/body.js', 'js/labels.js', 'js/food.js', 'js/blood.js', 'js/blood-view.js', 'js/food-models.js', 'js/smooth.js', 'js/pictos.js', 'js/fit.js',
@@ -20,9 +20,9 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const app = await caches.open(APP_CACHE);
     await app.addAll(APP_FILES.map(u => new Request(u, { cache: 'reload' })));
-    // Recordings may be incomplete while the voice is being produced.
+    // A missing recording must not keep the app from working offline.
     const theme = await (await app.match('content/verdauung.json')).json();
-    await Promise.allSettled(voiceLines(theme).map(l => app.add(`${VOICE_FOLDER}${l.key}.m4a`)));
+    await Promise.allSettled(VOICES.flatMap(v => voiceLines(theme).map(l => voiceFile(v, l.key))).map(f => app.add(f)));
     await self.skipWaiting();
   })());
 });
