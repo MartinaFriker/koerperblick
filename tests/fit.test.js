@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rayToFloor, rayToPlane, checkPoint, makeFit, defaultFit, adjustFit, warpPoint, transformFit } from '../js/fit.js';
+import { rayToFloor, rayToPlane, checkPoint, makeFit, defaultFit, adjustFit, warpPoint, transformFit, MODEL } from '../js/fit.js';
 
 const near = (a, b, eps = 0.001) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) <= eps, `${a} vs ${b}`));
 // A person at x = 1, z = -2, looking at a viewer who stands at the origin side.
@@ -94,4 +94,15 @@ test('moving the reference space there and back restores the fit', () => {
   const back = transformFit(transformFit(fit, m), inv);
   near(back.position, fit.position);
   near([back.yaw], [fit.yaw]);
+});
+
+test('the head can be moved to where the mouth is, the trunk stays', () => {
+  const plain = defaultFit([0, 0, 0], 0, MODEL.top);
+  for (const shift of [[0, -0.12, 0], [0.05, -0.06, 0.02], [0, 0.1, 0]]) {
+    const fit = { ...plain, headShift: shift };
+    for (const p of [[0.03, MODEL.mouth, 0.08], [0, 1.65, 0]]) warpPoint(fit, p).forEach((v, i) => assert.ok(Math.abs(v - warpPoint(plain, p)[i] - shift[i]) < 1e-9));
+    assert.deepEqual(warpPoint(fit, [0.1, 1.15, 0.05]), warpPoint(plain, [0.1, 1.15, 0.05]));
+    let last = -1;
+    for (let y = 1; y < 1.7; y += 0.005) { const h = warpPoint(fit, [0, y, 0])[1]; assert.ok(h > last, `throat folds at ${y}`); last = h; }
+  }
 });

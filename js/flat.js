@@ -29,6 +29,8 @@ export function startFlat({ settings, assets, voice, stage, live = null, tempo =
     canvas.setAttribute('role', 'img');
     canvas.setAttribute('aria-label', live ? 'Kamerabild mit den Organen der Verdauung in der Person. Die Liste der Körperteile folgt.' : 'Figur mit den Organen der Verdauung. Die Liste der Körperteile folgt.');
     if (live) stage.querySelector('video').after(canvas); else stage.prepend(canvas);
+    stage.dataset.level = settings.level; // the longer texts need more room
+    stage.classList.toggle('live', !!live); // changes the layout, so before anything is measured
     const scene = new THREE.Scene();
     addLights(scene);
     const camera = new THREE.PerspectiveCamera(live ? 40 : 28, 1, 0.05, 60);
@@ -87,7 +89,7 @@ export function startFlat({ settings, assets, voice, stage, live = null, tempo =
     // The camera moves softly to where the body fits between texts and buttons.
     let w = 1, h = 1, lowest = Infinity, seen = null;
     function resize() {
-      ({ clientWidth: w, clientHeight: h } = stage);
+      ({ clientWidth: w, clientHeight: h } = live ? stage.querySelector('video') : stage); // upright, the camera picture ends above the buttons
       lowest = Infinity;
       seen = null;
       renderer.setPixelRatio(Math.min(2, devicePixelRatio));
@@ -148,7 +150,6 @@ export function startFlat({ settings, assets, voice, stage, live = null, tempo =
       stage.classList.toggle('mirror', live.mirrored);
       view.setMirror(live.mirrored);
     }
-    stage.classList.toggle('live', !!live);
     stage.querySelector('#camera').hidden = !live;
     speed.hidden = !live || !tempo;
     if (live) showMirror();

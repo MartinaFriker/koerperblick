@@ -5,13 +5,13 @@ import { poseToPlace, createTracker } from './pose-fit.js';
 
 const PAUSE = 25; // ms between two detections, so that drawing stays smooth
 
-export function createLive({ detector, video, stage }) {
+export function createLive({ detector, video }) {
   const tracker = createTracker();
   let facing = 'environment', mirrored = false, frozen = false, busy = false, closed = false;
   let found = null, place = null, looked = 0, lastTime = -1, lock = null;
   let count = { frames: 0, looks: 0, cost: 0, since: 0 }, speed = '';
 
-  const locate = () => found && poseToPlace(found.landmarks, found.world, { w: video.videoWidth, h: video.videoHeight }, { w: stage.clientWidth, h: stage.clientHeight });
+  const locate = () => found && poseToPlace(found.landmarks, found.world, { w: video.videoWidth, h: video.videoHeight }, { w: video.clientWidth, h: video.clientHeight, whole: getComputedStyle(video).objectFit === 'contain' });
   const forget = () => { tracker.reset(); found = place = null; };
   async function use(next) {
     busy = true;

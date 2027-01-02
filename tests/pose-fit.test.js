@@ -8,14 +8,17 @@ const near = (a, b, d, what) => assert.ok(Math.abs(a - b) <= d, `${what}: ${a} i
 
 // What the detection would return for a person: x, y in pixels of the video is
 // the middle of the trunk, ppm pixels per metre.
-function pose({ x = 640, y = 360, ppm = 400, yaw = 0, roll = 0, wide = 1, head = 1, seen = 0.99, size = video } = {}) {
+function pose({ x = 640, y = 360, ppm = 400, yaw = 0, roll = 0, wide = 1, head = 1, seen = 0.99, size = video, mouthAt = null } = {}) {
   const middle = (JOINTS.shoulderY + JOINTS.hipY) / 2;
   const points = Array.from({ length: 33 }, () => [0, 1, 0]);
   const put = (i, px, py, pz = 0) => { points[i] = [px, py, pz]; };
   put(11, JOINTS.shoulderHalf * wide, JOINTS.shoulderY); put(12, -JOINTS.shoulderHalf * wide, JOINTS.shoulderY);
   put(23, 0.1, JOINTS.hipY); put(24, -0.1, JOINTS.hipY);
   const mouth = warpPoint({ hipY: 0.878, shoulderY: 1.438, widthScale: 1, headScale: head }, [0, JOINTS.mouthY, 0])[1];
-  put(9, 0.025, mouth); put(10, -0.025, mouth);
+  const [mx, my] = mouthAt ?? [0, mouth]; // the face around it: outer corners of the eyes, ears
+  put(9, mx + 0.025 * head, my); put(10, mx - 0.025 * head, my);
+  put(3, mx + 0.045 * head, my + 0.068 * head); put(6, mx - 0.045 * head, my + 0.068 * head);
+  put(7, mx + 0.0725 * head, my + 0.05 * head); put(8, mx - 0.0725 * head, my + 0.05 * head);
   const world = points.map(([a, b, c]) => {
     const tx = a * Math.cos(yaw) + c * Math.sin(yaw), tz = -a * Math.sin(yaw) + c * Math.cos(yaw), ty = b - middle;
     return [tx * Math.cos(roll) - ty * Math.sin(roll), tx * Math.sin(roll) + ty * Math.cos(roll), tz];
@@ -87,4 +90,27 @@ test('a short gap in the detection does not matter, a longer one ends it', () =>
   assert.ok(t.update(0.3, null));
   assert.equal(t.update(0.8, null), null);
   assert.ok(Math.abs(t.update(1 / 30, place(pose({ x: 200 }))).x - 200) < 1, 'starts at the new place at once');
+});
+
+test('the mouth is taken from the picture, wherever the head is', () => {
+  const middle = (JOINTS.shoulderY + JOINTS.hipY) / 2;
+  // bent over a phone: the mouth is hardly higher than the shoulders
+  for (const roll of [0, 0.3]) {
+    const p = place(pose({ mouthAt: [0.05, 1.43], head: 1.3, roll }));
+    near(p.mouthUp, 1.43 - middle, 0.002, 'height'); near(p.mouthSide, 0.05, 0.002, 'sideways'); near(p.headScale, 1.3, 0.03, 'size of the head');
+  }
+  const t = createTracker();
+  let s;
+  for (let i = 0; i < 40; i++) s = t.update(1 / 30, place(pose({ mouthAt: [0, i < 10 ? 1.53 : 1.43] })));
+  near(s.mouthUp, 1.43 - middle, 0.005, 'followed');
+});
+
+test('on an upright phone the whole picture is shown, with edges beside it', () => {
+  const upright = { w: 480, h: 640 }, p = place(pose({ x: 240, y: 320, size: upright }), upright, { w: 390, h: 480, whole: true });
+  near(p.x, 195, 0.5, 'x'); near(p.y, 240, 0.5, 'y'); near(p.ppm, 400 * 480 / 640, 1, 'size');
+});
+
+test('nothing while the camera changes and the video has no size', () => {
+  assert.equal(place(pose(), { w: 0, h: 0 }), null);
+  assert.equal(place(pose(), video, { w: 0, h: 0 }), null);
 });

@@ -102,7 +102,7 @@ async function start() {
       $('stage').hidden = false;
       if (settings.view === 'kamera') {
         $('video').hidden = false;
-        live = kit.createLive({ detector: kit.detector, video: $('video'), stage: $('stage') });
+        live = kit.createLive({ detector: kit.detector, video: $('video') });
         $('bar').hidden = true;
         $('seek').hidden = false;
         $('seek').className = '';

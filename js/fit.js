@@ -3,7 +3,7 @@
 // Anything that can produce a Fit (today: four aimed points) can drive the view.
 
 // Landmarks of the model in metres.
-export const MODEL = { hip: 0.878, shoulder: 1.438, chin: 1.503, top: 1.719, shoulderWidth: 0.4 };
+export const MODEL = { hip: 0.878, shoulder: 1.438, chin: 1.503, mouth: 1.533, top: 1.719, shoulderWidth: 0.4 };
 const HEAD = MODEL.top - MODEL.shoulder;
 const HIP_RATIO = 0.611; // hip height as a share of the shoulder height
 
@@ -96,7 +96,12 @@ export function adjustFit(fit, { dx = 0, dz = 0, turn = 0, width = 0, torso = 0 
 
 const lerp = (v, a, b, c, d) => c + ((v - a) / (b - a)) * (d - c);
 
+// From this height of the model on, a shift of the head bends the throat. A long
+// way needs a long bend, so that nothing folds over.
+export const bendStart = shift => 1.505 - Math.max(0.16, 2 * Math.abs(shift[1]));
+
 // Model point -> point in the person's own space (feet at 0, facing +Z).
+// fit.headShift [x, y, z], optional: moves the head, in metres.
 export function warpPoint(fit, [x, y, z]) {
   let h;
   if (y <= MODEL.hip) h = lerp(y, 0, MODEL.hip, 0, fit.hipY);
@@ -104,7 +109,10 @@ export function warpPoint(fit, [x, y, z]) {
   else h = fit.shoulderY + (y - MODEL.shoulder) * fit.headScale;
   const t = clamp((y - MODEL.shoulder) / (MODEL.chin - MODEL.shoulder), 0, 1);
   const s = fit.widthScale + (fit.headScale - fit.widthScale) * t * t * (3 - 2 * t);
-  return [x * s, h, z * s];
+  const shift = fit.headShift;
+  if (!shift || y <= bendStart(shift)) return [x * s, h, z * s];
+  const b = clamp((y - bendStart(shift)) / (1.505 - bendStart(shift)), 0, 1), k = b * b * (3 - 2 * b);
+  return [x * s + k * shift[0], h + k * shift[1], z * s + k * shift[2]];
 }
 
 // Move a fit into another coordinate system (4x4 matrix, column-major, upright).

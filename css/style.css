@@ -92,6 +92,32 @@ footer { font-size: 14px; color: #4a6072; max-width: 70ch; }
 #seek { position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: 88%; margin: 0; padding: 12px 20px; border-radius: 16px; background: rgba(255, 255, 255, .95); text-align: center; text-wrap: balance; pointer-events: none; }
 #seek.short { top: calc(12px + env(safe-area-inset-top)); bottom: auto; max-width: 46%; padding: 8px 14px; font-size: 15px; }
 #speed { position: absolute; right: 8px; top: 70px; margin: 0; padding: 2px 8px; border-radius: 8px; background: rgba(13, 34, 54, .7); color: #fff; font: 13px system-ui, sans-serif; pointer-events: none; }
+/* Camera on an upright phone: nothing covers the picture. Text and one row of
+   buttons stand below it; what cannot be used right now is left out. */
+@media (max-width: 700px) and (orientation: portrait) {
+  #stage.live { --below: calc(214px + env(safe-area-inset-bottom)); }
+  #stage.live[data-level="genau"] { --below: calc(262px + env(safe-area-inset-bottom)); }
+  #stage.live video { height: calc(100% - var(--below)); object-fit: contain; }
+  #stage.live #bar { top: calc(100% - var(--below) + 8px); bottom: calc(8px + env(safe-area-inset-bottom)); justify-content: space-between; gap: 6px; }
+  #stage.live #told { flex: 1; min-height: 0; gap: 6px; }
+  #stage.live #caption { flex: 0 1 auto; min-height: 0; max-height: none; margin: auto 0; font-size: 16px; line-height: 1.3; padding: 6px 12px; }
+  #stage.live #steps:not([hidden]) + #caption { font-size: 15px; }
+  #stage.live #steps button { min-height: 32px; padding: 0; }
+  #stage.live #steps:not([hidden]) + #caption b { display: inline; }
+  #stage.live #steps:not([hidden]) + #caption b:not(:empty)::after { content: ':'; }
+  #stage.live #buttons:not([hidden]) { display: flex; justify-content: center; gap: 5px; flex: none; }
+  #stage.live #buttons button { flex: 1 1 0; min-width: 0; max-width: 104px; min-height: 58px; padding: 4px 0; border-radius: 14px; }
+  #stage.live #bar svg { width: 30px; height: 30px; }
+  #stage.live #bar em { font-size: 12px; }
+  #stage.live #buttons button:disabled,
+  #stage.live [data-do="togglePause"]:not(:disabled) + [data-do="again"],
+  #stage.live #buttons:has([data-do="back"]:not(:disabled)) [data-do="offer"] { display: none; }
+  #stage.live #foods svg { width: 40px; height: 40px; }
+  #stage.live #camera { flex-direction: row; }
+  #stage.live #camera button { width: 50px; height: 50px; padding: 0; border-radius: 25px; }
+  #stage.live #camera em { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #stage.live #outline { top: 3%; height: calc((100% - var(--below)) * .97); }
+}
 /* The organs as a list, for keyboard and screen reader: seen once it has the focus. */
 #parts { position: absolute; z-index: 3; top: 12px; left: 12px; display: flex; flex-direction: column; gap: 4px; max-height: calc(100% - 24px); overflow-y: auto; padding: 8px; }
 #parts:not(:focus-within) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }

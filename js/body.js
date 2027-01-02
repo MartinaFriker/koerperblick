@@ -1,7 +1,7 @@
 // The body as seen on screen and in the headset: figure, organs, labels, food.
 // It is placed and stretched by a Fit and knows nothing about where that comes from.
 import * as THREE from 'three';
-import { warpPoint, MODEL } from './fit.js';
+import { warpPoint, bendStart, MODEL } from './fit.js';
 import { layoutLabels, labelCentre } from './labels.js';
 import { foodAt, grainLook, createDrift } from './food.js';
 import { createBloodView } from './blood-view.js';
@@ -24,6 +24,7 @@ const ALONG = { duenndarm: ['zwoelffingerdarm'], dickdarm: ['blinddarm'], enddar
 const POINTS = { dickdarm: [-0.1, 1.05, 0.035], enddarm: [0.004, 0.862, -0.02], magenschleimhaut: [0.075, 1.16, 0.045] };
 const PALE = 0.12, COVERING = 0.2, WAITING = 0.3;
 const LABEL_HEIGHT = 0.052, LABEL_GAP = 1.27, LABEL_SIDE = 0.36, NEAR_SIDE = 0.28;
+const HEAD_FROM = bendStart([0, 0.2, 0]); // moving the head changes nothing below, model metres
 const GRAINS = 28, SPARKS = 40, DRIFT = 5; // DRIFT: seconds a nutrient takes to leave the bowel
 
 const ease = (from, to, dt, speed = 7) => from + (to - from) * (1 - Math.exp(-dt * speed));
@@ -116,7 +117,9 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
       const facing = smoothDirections(geometry.attributes.normal.array, geometry.index.array, 8);
       geometry.setAttribute('facing', new THREE.BufferAttribute(facing, 3));
     }
-    shapes.push({ geometry, base: geometry.attributes.position.array.slice() });
+    const points = geometry.attributes.position.array.slice(), upper = [];
+    for (let i = 0; i < points.length; i += 3) if (points[i + 1] > HEAD_FROM) upper.push(i);
+    shapes.push({ geometry, base: points, upper }); // upper: what moves with the head
     return geometry;
   };
   const figureGeometry = shape(figureSource);
@@ -218,7 +221,7 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
   const everything = new Set(parts.map(p => p.id));
   const v = new THREE.Vector3(), w = new THREE.Vector3(), matrix = new THREE.Matrix4(), color = new THREE.Color();
   const ray = new THREE.Raycaster();
-  let shapeKey = '';
+  let shapeKey = '', headKey = '';
   let turnCut = false; // choose the side of the opening again
   const cut = new THREE.Vector3(0, 0, 1);
 
@@ -226,6 +229,24 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
   let labelLimit = Infinity, labelHeight = LABEL_HEIGHT;
   const GROW = near ? 1.12 : 1.25; // the label of the selected part
   const labelSide = () => (near ? NEAR_SIDE : LABEL_SIDE) * Math.max(0.7, fit?.widthScale ?? 1);
+
+  // Only the head has moved: this happens all the time with a camera, so leave
+  // the rest as it is. The surfaces hardly turn and keep their directions.
+  function moveHead() {
+    for (const { geometry, base: source, upper } of shapes) {
+      if (!upper.length) continue;
+      const out = geometry.attributes.position.array;
+      for (const i of upper) {
+        const p = warpPoint(fit, [source[i], source[i + 1], source[i + 2]]);
+        out[i] = p[0]; out[i + 1] = p[1]; out[i + 2] = p[2];
+      }
+      geometry.attributes.position.needsUpdate = true;
+      geometry.computeBoundingSphere();
+      geometry.computeBoundingBox();
+    }
+    blood.stretch(p => warpPoint(fit, p));
+    findPlaces();
+  }
 
   function stretch() {
     for (const { geometry, base: source } of shapes) {
@@ -250,6 +271,11 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
     }
     for (const { geometry } of shapes) { geometry.computeBoundingSphere(); geometry.computeBoundingBox(); }
     blood.stretch(p => warpPoint(fit, p));
+    findPlaces();
+  }
+
+  // The way of the food, the middles of the parts and the ends of the label lines.
+  function findPlaces() {
     warpedPath = { marks: path.marks, points: path.points.map(p => warpPoint(fit, p)) };
     for (const p of parts) {
       const box = new THREE.Box3();
@@ -394,7 +420,8 @@ export function createBodyView({ organs, figure, path, theme, level, look, calm 
       group.position.set(...fit.position);
       group.rotation.set(0, fit.yaw, 0);
       const key = [fit.height, fit.shoulderY, fit.hipY, fit.widthScale, fit.headScale].map(x => x.toFixed(4)).join();
-      if (key !== shapeKey) { shapeKey = key; stretch(); }
+      const head = (fit.headShift ?? [0, 0, 0]).map(x => Math.round(x / 0.003)).join(); // steps of 3 mm
+      if (key !== shapeKey) { shapeKey = key; headKey = head; stretch(); } else if (head !== headKey) { headKey = head; moveHead(); }
     },
     // How far the widest label goes sideways from the middle of the body.
     get labelReach() { return labelSide() + Math.max(...[...labels.values()].map(l => l.aspect)) * labelHeight * GROW; },

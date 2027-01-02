@@ -50,7 +50,9 @@ export async function createDetector({ delegate = bestDelegate(navigator.userAge
 export async function openCamera(video, facing) {
   closeCamera(video); // phones can only run one camera at a time
   if (!navigator.mediaDevices?.getUserMedia) throw new DOMException('no camera access', 'NotSupportedError');
-  const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } } });
+  // Held upright, the wider picture 3:4 leaves room for text and buttons below.
+  const upright = matchMedia('(max-width: 700px) and (orientation: portrait)').matches;
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: upright ? 960 : 720 } } });
   video.srcObject = stream;
   await video.play();
   // A laptop has only the front camera, whatever was asked for.
