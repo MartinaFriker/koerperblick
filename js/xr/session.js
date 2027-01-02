@@ -51,6 +51,8 @@ export async function startXR({ settings, assets, voice }) {
     const eye = new THREE.Vector3(), look = new THREE.Vector3();
 
     const meal = createMeal({
+      calm: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      onNear: p => p.source?.gamepad?.hapticActuators?.[0]?.pulse?.(0.5, 60),
       scene, ids: theme.foods.map(f => f.id),
       onTake: () => announce('zum-mund', { first: true }),
       onEat: id => controller.give(id),
@@ -275,7 +277,7 @@ export async function startXR({ settings, assets, voice }) {
 
     const { pointers, dispose } = createPointers(renderer, scene, {
       onGrab: p => mode === 'ansehen' && !panel.pick(p.raycaster) && meal.grab(p),
-      onRelease: p => { meal.release(p, p.aim()); repeat.release(); }, // also when a press was broken off
+      onRelease: (p, lost) => { meal.release(p, p.aim(), lost); repeat.release(); }, // also when a press was broken off
       onSelect,
     });
     function onSelect(p) {
@@ -374,7 +376,7 @@ export async function startXR({ settings, assets, voice }) {
         if (p.pressed && mode === 'anpassen' && NUDGE[button?.do] && !lock.closed(performance.now())) { if (repeat.hold(button.do, dt)) nudge(NUDGE[button.do]); }
         const snack = meal.pick(p.raycaster);
         if (button) p.setLength(button.distance);
-        else if (meal.holds(p)) p.setLength(0.2);
+        else if (meal.holds(p)) p.setLength(meal.reach(p));
         else if (snack) p.setLength(snack.distance);
         else if (now >= nextHover) p.setLength(mode === 'ansehen' ? view.pick(p.raycaster)?.distance ?? 2.5 : 2.5);
         const [x, y] = p.stick();
@@ -398,7 +400,7 @@ export async function startXR({ settings, assets, voice }) {
       if (moving) hot = moving;
       if (!active.includes(hot)) hot = active.find(p => p.source.handedness === 'right') ?? active[0];
       drawFitting(hot);
-      meal.update(dt);
+      meal.update(dt, eye);
       if (view.group.visible) view.update(dt, camera, controller.progress()?.t ?? 0);
       renderer.render(scene, camera);
     });

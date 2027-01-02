@@ -7,12 +7,14 @@ export function foodAt({ points, marks }, from, to, t) {
 }
 
 // Has the held food reached the mouth? Close to it, or aimed at it from afar.
+// Generous on purpose: anywhere at the head or just beside it counts.
+const NEAR = 0.4, SPREAD = 0.2; // metres; and more from far away, where aiming is harder
 export function reachesMouth({ origin, direction }, held, mouth) {
   const gap = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
-  if (gap(held, mouth) < 0.15) return true;
+  if (gap(held, mouth) < NEAR) return true;
   const length = Math.hypot(...direction);
   const along = mouth.reduce((s, m, i) => s + (m - origin[i]) * direction[i], 0) / length;
-  return along > 0 && gap(origin.map((o, i) => o + (direction[i] / length) * along), mouth) < 0.15;
+  return along > 0 && gap(origin.map((o, i) => o + (direction[i] / length) * along), mouth) < Math.max(NEAR, along * SPREAD);
 }
 
 // Skin or crust first, then what is inside.

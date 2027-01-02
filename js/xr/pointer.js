@@ -12,7 +12,7 @@ export function createPointers(renderer, scene, { onSelect, onGrab, onRelease })
     object.add(line, end);
     const p = { object, line, end, source: null, raycaster: new THREE.Raycaster() };
     object.addEventListener('connected', e => { p.source = e.data; });
-    object.addEventListener('disconnected', () => { onRelease(p); p.source = null; p.pressed = false; });
+    object.addEventListener('disconnected', () => { onRelease(p, true); p.source = null; p.pressed = false; });
     object.addEventListener('selectstart', () => { p.aim(); p.pressed = true; p.carrying = !!onGrab(p); });
     object.addEventListener('select', () => {
       p.source?.gamepad?.hapticActuators?.[0]?.pulse?.(0.3, 30);
